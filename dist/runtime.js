@@ -12066,11 +12066,11 @@ var fromReadonlyRecord = /* @__PURE__ */ __name((cookies) => {
   return self;
 }, "fromReadonlyRecord");
 var fromIterable8 = /* @__PURE__ */ __name((cookies) => {
-  const record5 = {};
+  const record4 = {};
   for (const cookie of cookies) {
-    assignProperty(record5, cookie.name, cookie);
+    assignProperty(record4, cookie.name, cookie);
   }
-  return fromReadonlyRecord(record5);
+  return fromReadonlyRecord(record4);
 }, "fromIterable");
 var fromSetCookie = /* @__PURE__ */ __name((headers) => {
   const arrayHeaders = typeof headers === "string" ? [headers] : headers;
@@ -12317,13 +12317,13 @@ function serializeCookie(self) {
 }
 __name(serializeCookie, "serializeCookie");
 var toRecord = /* @__PURE__ */ __name((self) => {
-  const record5 = {};
+  const record4 = {};
   const cookies = Object.values(self.cookies);
   for (let index2 = 0; index2 < cookies.length; index2++) {
     const cookie = cookies[index2];
-    assignProperty(record5, cookie.name, cookie.value);
+    assignProperty(record4, cookie.name, cookie.value);
   }
-  return record5;
+  return record4;
 }, "toRecord");
 var toSetCookieHeaders = /* @__PURE__ */ __name((self) => Object.values(self.cookies).map(serializeCookie), "toSetCookieHeaders");
 var tryDecodeURIComponent = /* @__PURE__ */ __name((str) => {
@@ -15102,11 +15102,11 @@ var Objects = class extends ASTNodeImpl {
           return yield* fail5(new InvalidType(ast, input, options2));
         }
         compileMembers();
-        const record5 = input;
+        const record4 = input;
         const out = {};
         const state = {
           ast,
-          input: record5,
+          input: record4,
           out,
           issues: void 0,
           options: options2
@@ -15114,7 +15114,7 @@ var Objects = class extends ASTNodeImpl {
         const errorsAllOption = options2.errors === "all";
         const onExcessPropertyError = options2.onExcessProperty === "error";
         const concurrency = options2.concurrency === void 0 ? 1 : resolveConcurrency(options2.concurrency);
-        const indexKeys = indexCount && onExcessPropertyError ? ast.indexSignatures.map((index2) => getIndexSignatureKeys(record5, index2.parameter, options2)) : void 0;
+        const indexKeys = indexCount && onExcessPropertyError ? ast.indexSignatures.map((index2) => getIndexSignatureKeys(record4, index2.parameter, options2)) : void 0;
         if (onExcessPropertyError) {
           const coveredKeys = indexKeys ? new Set(expectedKeys) : expectedKeys;
           if (indexKeys) {
@@ -15122,11 +15122,11 @@ var Objects = class extends ASTNodeImpl {
               for (const key6 of keys4) coveredKeys.add(key6);
             }
           }
-          const inputKeys = Reflect.ownKeys(record5);
+          const inputKeys = Reflect.ownKeys(record4);
           for (let i = 0; i < inputKeys.length; i++) {
             const key6 = inputKeys[i];
-            if (!coveredKeys.has(key6) && Object.prototype.propertyIsEnumerable.call(record5, key6)) {
-              const unexpected = new UnexpectedKey(ast, record5[key6], options2);
+            if (!coveredKeys.has(key6) && Object.prototype.propertyIsEnumerable.call(record4, key6)) {
+              const unexpected = new UnexpectedKey(ast, record4[key6], options2);
               const issue = new Pointer([key6], unexpected);
               if (errorsAllOption) {
                 if (state.issues) {
@@ -15151,7 +15151,7 @@ var Objects = class extends ASTNodeImpl {
           for (let i = 0; i < indexCount; i++) {
             const index2 = indexes[i];
             const parse3 = index2.is.parameter === string2 ? parseStringIndex : parseIndex;
-            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record5) : getIndexSignatureKeys(record5, index2.is.parameter, options2));
+            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record4) : getIndexSignatureKeys(record4, index2.is.parameter, options2));
             for (let j = 0; j < keys4.length; j++) {
               const eff = parse3(state, keys4[j], index2);
               if (!effectIsExit(eff)) yield* eff;
@@ -15162,7 +15162,7 @@ var Objects = class extends ASTNodeImpl {
           const keyPairs = empty2();
           for (let i = 0; i < indexCount; i++) {
             const index2 = indexes[i];
-            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record5) : getIndexSignatureKeys(record5, index2.is.parameter, options2));
+            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record4) : getIndexSignatureKeys(record4, index2.is.parameter, options2));
             for (let j = 0; j < keys4.length; j++) {
               keyPairs.push([keys4[j], index2]);
             }
@@ -15205,11 +15205,11 @@ var Objects = class extends ASTNodeImpl {
         return fail5(new InvalidType(ast, input, options2));
       }
       const props = compileMembers();
-      const record5 = input;
+      const record4 = input;
       const out = {};
       const state = {
         ast,
-        input: record5,
+        input: record4,
         out,
         issues: void 0,
         options: options2
@@ -15218,8 +15218,8 @@ var Objects = class extends ASTNodeImpl {
         for (let index2 = 0; index2 < props.length; index2++) {
           const property = props[index2];
           const name = property.name;
-          const hasKey = hasPropertySignature(record5, name);
-          const value3 = hasKey ? record5[name] : missing;
+          const hasKey = hasPropertySignature(record4, name);
+          const value3 = hasKey ? record4[name] : missing;
           const exit3 = property.parser(value3, options2);
           if (!effectIsExit(exit3)) {
             return resume(state, index2, exit3);
@@ -15330,15 +15330,15 @@ function structWithRest(ast, records) {
   let propertySignatures = ast.propertySignatures;
   let indexSignatures = ast.indexSignatures;
   let checks = ast.checks;
-  for (const record5 of records) {
-    for (const propertySignature of record5.propertySignatures) {
+  for (const record4 of records) {
+    for (const propertySignature of record4.propertySignatures) {
       if (propertySignatures.some((ps) => ps.name === propertySignature.name)) {
         throw new Error(`Duplicate identifier: ${JSON.stringify(propertySignature.name)}. ts(2300)`);
       }
     }
-    propertySignatures = propertySignatures.concat(record5.propertySignatures);
-    indexSignatures = indexSignatures.concat(record5.indexSignatures);
-    checks = combineChecks(checks, record5.checks);
+    propertySignatures = propertySignatures.concat(record4.propertySignatures);
+    indexSignatures = indexSignatures.concat(record4.indexSignatures);
+    checks = combineChecks(checks, record4.checks);
   }
   return new Objects(propertySignatures, indexSignatures, void 0, checks);
 }
@@ -22252,12 +22252,12 @@ function isTrimmed(annotations) {
 __name(isTrimmed, "isTrimmed");
 function isPattern2(regExp, annotations) {
   const source = regExp.source;
-  const flags2 = regExp.flags;
-  const canExport = /^[dg]*uy?$/.test(flags2);
-  const runtimeRegExp = flags2 === "" ? `new globalThis.RegExp(${format(source)})` : `new globalThis.RegExp(${format(source)}, ${format(flags2)})`;
+  const flags = regExp.flags;
+  const canExport = /^[dg]*uy?$/.test(flags);
+  const runtimeRegExp = flags === "" ? `new globalThis.RegExp(${format(source)})` : `new globalThis.RegExp(${format(source)}, ${format(flags)})`;
   return isPattern(regExp, {
     toJsonSchema: /* @__PURE__ */ __name(() => canExport ? {
-      pattern: flags2.endsWith("y") ? `^(?:${source})` : source
+      pattern: flags.endsWith("y") ? `^(?:${source})` : source
     } : [{}, true], "toJsonSchema"),
     toCode: /* @__PURE__ */ __name(() => ({
       runtime: `Schema.isPattern(${runtimeRegExp})`
@@ -24632,8 +24632,8 @@ var dnsRecordOfType = /* @__PURE__ */ __name((type, fields) => declare((u) => is
         }, input, options2));
       }, "decode"),
       // Records hold only their tag and fields as own properties.
-      encode: /* @__PURE__ */ __name((record5) => succeed6({
-        ...record5
+      encode: /* @__PURE__ */ __name((record4) => succeed6({
+        ...record4
       }), "encode")
     }));
   }, "toCodecJson")
@@ -29038,7 +29038,7 @@ var ModelInfoFormat = /* @__PURE__ */ ((ModelInfoFormat2) => {
   ModelInfoFormat2["OpenRouter"] = "openrouter";
   ModelInfoFormat2["Ollama"] = "ollama";
   ModelInfoFormat2["Gproxy"] = "gproxy";
-  ModelInfoFormat2["LocalAI"] = "localai";
+  ModelInfoFormat2["LiteLLMInline"] = "litellm-inline";
   return ModelInfoFormat2;
 })(ModelInfoFormat || {});
 var DEFAULT_CACHE_TTL_SECONDS = 86400;
@@ -29640,8 +29640,8 @@ __name(parseNonNegativeNumber, "parseNonNegativeNumber");
 function getModalities(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities3 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
+  return modalities3.length > 0 ? modalities3 : void 0;
 }
 __name(getModalities, "getModalities");
 var SUPPORTED_REASONING_TIERS = {
@@ -29779,8 +29779,8 @@ __name(createReasoningVariants, "createReasoningVariants");
 function getModalities2(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => supportedModalities.has(item)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => supportedModalities.has(item)))];
+  return modalities3.length > 0 ? modalities3 : void 0;
 }
 __name(getModalities2, "getModalities");
 function buildModalities(info) {
@@ -29847,9 +29847,9 @@ function getLiteLLMModelInfo(entry) {
   const result3 = {};
   const displayName2 = info.display_name;
   if (typeof displayName2 === "string" && displayName2.trim().length > 0) result3.metadataName = displayName2;
-  const modalities4 = buildModalities(info);
-  if (modalities4) {
-    result3.modalities = modalities4;
+  const modalities3 = buildModalities(info);
+  if (modalities3) {
+    result3.modalities = modalities3;
   }
   const contextLimit2 = hasUsableNumber2(info.max_input_tokens) ? info.max_input_tokens : hasUsableNumber2(info.max_tokens) ? info.max_tokens : void 0;
   const inputLimit = hasUsableNumber2(info.max_input_tokens) ? info.max_input_tokens : void 0;
@@ -29882,6 +29882,12 @@ function getModelInfo(modelInfoById, modelId) {
   return modelInfoById.get(modelId) ?? modelInfoById.get(modelId.toLowerCase());
 }
 __name(getModelInfo, "getModelInfo");
+function createLiteLLMModelInfoLookup(data) {
+  const response2 = data;
+  const modelInfoById = buildModelInfoMap(Array.isArray(response2?.data) ? response2.data : []);
+  return (modelId) => getModelInfo(modelInfoById, modelId);
+}
+__name(createLiteLLMModelInfoLookup, "createLiteLLMModelInfoLookup");
 function createLiteLLMEnricher(data) {
   const response2 = data;
   const modelInfoById = buildModelInfoMap(Array.isArray(response2?.data) ? response2.data : []);
@@ -29988,8 +29994,8 @@ __name(getRecord, "getRecord");
 function getModalities3(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities3 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).filter((modality) => supportedModalities.has(modality)))];
+  return modalities3.length > 0 ? modalities3 : void 0;
 }
 __name(getModalities3, "getModalities");
 function getLlamaSwapMetadata(rawModel) {
@@ -30336,8 +30342,8 @@ __name(hasUsableNumber6, "hasUsableNumber");
 function getModalities4(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities3 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
+  return modalities3.length > 0 ? modalities3 : void 0;
 }
 __name(getModalities4, "getModalities");
 function getCapabilities(rawModel) {
@@ -30400,20 +30406,17 @@ function getServiceTierVariants(rawModel, capabilities) {
 __name(getServiceTierVariants, "getServiceTierVariants");
 function createOmniRouteEnricher(_data) {
   return {
-    enrich(model, context3) {
-      const contextLimit2 = hasUsableNumber6(model.context_length) ? model.context_length : hasUsableNumber6(model.max_input_tokens) ? model.max_input_tokens : void 0;
+    enrich(model) {
+      const context3 = model.context_length;
       const inputLimit = model.max_input_tokens;
       const output = model.max_output_tokens;
       const result3 = {};
-      if (hasUsableNumber6(contextLimit2)) {
+      if (hasUsableNumber6(context3)) {
         result3.limit = {
-          context: contextLimit2,
+          context: context3,
           ...hasUsableNumber6(inputLimit) ? { input: inputLimit } : {},
           ...hasUsableNumber6(output) ? { output } : {}
         };
-      }
-      if (context3.filterNonChat && typeof model.mode === "string" && model.mode.length > 0 && model.mode !== "chat") {
-        return { skip: true };
       }
       const capabilities = getCapabilities(model);
       const inputModalities = getModalities4(model.input_modalities);
@@ -30943,71 +30946,34 @@ function createGproxyEnricher(options2) {
 }
 __name(createGproxyEnricher, "createGproxyEnricher");
 
-// src/utils/model-info/localai.ts
-var SUPPORTED_MODALITIES3 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-function record4(value3) {
-  return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
+// src/utils/model-info/litellm-inline.ts
+function hasUsableNumber8(value3) {
+  return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0;
 }
-__name(record4, "record");
-function positive(value3) {
-  return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0 ? value3 : void 0;
+__name(hasUsableNumber8, "hasUsableNumber");
+function nonEmptyString(value3) {
+  return typeof value3 === "string" && value3.trim().length > 0 ? value3.trim() : void 0;
 }
-__name(positive, "positive");
-function modalities3(value3) {
-  if (!Array.isArray(value3)) return void 0;
-  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES3.has(item)))];
-  return result3.length > 0 ? result3 : void 0;
-}
-__name(modalities3, "modalities");
-function flags(value3) {
-  if (Array.isArray(value3)) {
-    const names = new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()));
-    return { chat: names.has("chat"), vision: names.has("vision") };
-  }
-  const source = record4(value3);
-  if (!source) return {};
-  return {
-    ...typeof source.chat === "boolean" ? { chat: source.chat } : {},
-    ...typeof source.vision === "boolean" ? { vision: source.vision } : {}
-  };
-}
-__name(flags, "flags");
-function buildIndex(data) {
-  const source = record4(data);
-  const entries3 = Array.isArray(source?.data) ? source.data : Array.isArray(data) ? data : [];
-  const result3 = /* @__PURE__ */ new Map();
-  for (const entry of entries3) {
-    const value3 = record4(entry);
-    if (!value3 || typeof value3.id !== "string" || value3.id.length === 0) continue;
-    result3.set(value3.id, value3);
-  }
-  return result3;
-}
-__name(buildIndex, "buildIndex");
-function createLocalAIEnricher(data) {
-  const index2 = buildIndex(data);
+__name(nonEmptyString, "nonEmptyString");
+function createLiteLLMInlineEnricher(data) {
+  const base = createLiteLLMEnricher(data);
+  const lookup2 = createLiteLLMModelInfoLookup(data);
   return {
     enrich(model, context3) {
-      const entry = index2.get(model.id);
-      if (!entry) return {};
-      const modelFlags = flags(entry.capabilities);
-      if (context3.filterNonChat && modelFlags.chat === false) return { skip: true };
-      const limit = createModelLimits(positive(entry.context_size));
-      const input = modalities3(entry.input_modalities) ?? (modelFlags.vision === true ? ["text", "image"] : void 0);
-      const output = modalities3(entry.output_modalities);
-      return {
-        ...limit ? { limit } : {},
-        ...input || output ? {
-          modalities: {
-            ...input ? { input } : {},
-            ...output ? { output } : {}
-          }
-        } : {}
-      };
+      const entry = lookup2(model.id);
+      if (context3.filterNonChat) {
+        const mode = nonEmptyString(model.mode) ?? nonEmptyString(entry?.model_info?.mode);
+        if (mode && mode !== "chat") return { skip: true };
+      }
+      const result3 = base.enrich(model, { filterNonChat: false });
+      const inlineContext = hasUsableNumber8(model.max_input_tokens) ? model.max_input_tokens : void 0;
+      const inlineOutput = hasUsableNumber8(model.max_output_tokens) ? model.max_output_tokens : void 0;
+      const inlineLimits = inlineContext !== void 0 ? createModelLimits(inlineContext, inlineOutput, inlineContext) : void 0;
+      return inlineLimits ? { ...result3, limit: inlineLimits } : result3;
     }
   };
 }
-__name(createLocalAIEnricher, "createLocalAIEnricher");
+__name(createLiteLLMInlineEnricher, "createLiteLLMInlineEnricher");
 
 // src/utils/model-info/index.ts
 var MODEL_ENRICHERS = {
@@ -31018,9 +30984,9 @@ var MODEL_ENRICHERS = {
   ["omniroute" /* OmniRoute */]: (data) => createOmniRouteEnricher(data),
   ["lmstudio" /* LMStudio */]: (data) => createLMStudioEnricher(data),
   ["litellm" /* LiteLLM */]: (data) => createLiteLLMEnricher(data),
+  ["litellm-inline" /* LiteLLMInline */]: (data) => createLiteLLMInlineEnricher(data),
   ["aiproxy" /* AIProxy */]: (data) => createAIProxyEnricher(data),
-  ["openrouter" /* OpenRouter */]: (data) => createOpenRouterEnricher(data),
-  ["localai" /* LocalAI */]: (data) => createLocalAIEnricher(data)
+  ["openrouter" /* OpenRouter */]: (data) => createOpenRouterEnricher(data)
 };
 var DEFERRED_MODEL_ENRICHERS = {
   ["ollama" /* Ollama */]: (context3) => createOllamaEnricher(context3),
@@ -31042,7 +31008,6 @@ __name(isSupportedModelInfoFormat, "isSupportedModelInfoFormat");
 // src/core/enricher-resolver.ts
 var DEFAULT_LITELLM_ENDPOINT = "/v1/model/info";
 var DEFAULT_LMSTUDIO_ENDPOINT = "/api/v1/models";
-var DEFAULT_LOCALAI_ENDPOINT = "/v1/models/capabilities";
 var DEFAULT_ENRICHER_TIMEOUT_MS = 5e3;
 async function resolveModelInfoEnricher(context3, options2) {
   const rawFormat = options2.format;
@@ -31079,8 +31044,8 @@ async function resolveModelInfoEnricher(context3, options2) {
     logger: context3.logger
   });
   if (deferred) return deferred;
-  if (format10 === "litellm" /* LiteLLM */ || format10 === "lmstudio" /* LMStudio */ || format10 === "localai" /* LocalAI */) {
-    const defaultEndpoint = format10 === "litellm" /* LiteLLM */ ? DEFAULT_LITELLM_ENDPOINT : format10 === "lmstudio" /* LMStudio */ ? DEFAULT_LMSTUDIO_ENDPOINT : DEFAULT_LOCALAI_ENDPOINT;
+  if (format10 === "litellm" /* LiteLLM */ || format10 === "litellm-inline" /* LiteLLMInline */ || format10 === "lmstudio" /* LMStudio */) {
+    const defaultEndpoint = format10 === "litellm" /* LiteLLM */ || format10 === "litellm-inline" /* LiteLLMInline */ ? DEFAULT_LITELLM_ENDPOINT : DEFAULT_LMSTUDIO_ENDPOINT;
     const targetEndpoint = options2.endpoint ?? defaultEndpoint;
     const infoUrl = buildModelInfoURL(context3.baseURL, targetEndpoint);
     const headers = new Headers({ accept: "application/json" });
@@ -31133,12 +31098,12 @@ function createCachedModelEnricher(models) {
       const cached3 = models[model.id];
       if (!cached3) return {};
       const limit = cached3.limit;
-      const modalities4 = cached3.modalities;
+      const modalities3 = cached3.modalities;
       const capabilities = cached3.capabilities;
       return {
         ...capabilities && typeof capabilities === "object" ? { capabilities } : {},
         ...limit && typeof limit === "object" && typeof limit.context === "number" && typeof limit.output === "number" ? { limit } : {},
-        ...modalities4 && typeof modalities4 === "object" ? { modalities: modalities4 } : {},
+        ...modalities3 && typeof modalities3 === "object" ? { modalities: modalities3 } : {},
         ...typeof cached3.reasoning === "boolean" ? { reasoning: cached3.reasoning } : {},
         ...typeof cached3.attachment === "boolean" ? { attachment: cached3.attachment } : {},
         ...typeof cached3.tool_call === "boolean" ? { toolCall: cached3.tool_call } : {},
@@ -31555,7 +31520,7 @@ Explain the mechanism to the user:
 Supported plugin options under provider.<id>.options.modelsDiscovery:
 - enabled: force enable or disable discovery for this provider
 - endpoint: provider-specific models endpoint as an origin-relative path beginning with /; it always uses the provider base URL origin and defaults to /v1/models
-- modelInfoEndpoint: override the metadata endpoint; accepts either an origin-relative path or a complete URL for "litellm", "lmstudio", "ollama", and "localai", while "models.dev" requires a complete models.json URL
+- modelInfoEndpoint: override the metadata endpoint; accepts either an origin-relative path or a complete URL for "litellm", "lmstudio", and "ollama", while "models.dev" requires a complete models.json URL
 - modelInfoFormat="aiproxy": overlay inline AIProxy limits, pricing, and explicitly advertised effort tiers on models.dev metadata; modelInfoEndpoint optionally overrides the models.dev URL
 - models.includeRegex: shortcut for model id regex allow-list; prefer models.includeBy with field="id" and match for new config
 - models.excludeRegex: shortcut for model id regex deny-list; prefer models.excludeBy with field="id" and match for new config
@@ -31571,7 +31536,6 @@ Supported plugin options under provider.<id>.options.modelsDiscovery:
 - modelInfoFormat="omniroute": read OmniRoute's documented inline /v1/models limits, modalities, and capabilities without another request
 - modelInfoFormat="openrouter": read OpenRouter's inline /v1/models limits, modalities, pricing, capabilities, and reasoning metadata without another request
 - modelInfoFormat="ollama": discover through the normal /v1/models endpoint, then read per-model context length and capabilities from Ollama's native POST /api/show endpoint
-- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision capability flags from LocalAI's /v1/models/capabilities listing in a single request
 - filterNonChat: when LiteLLM model info is available, skip non-chat models by default
 - cache.enabled: opt in to a provider-scoped persisted discovery cache of filtered and enriched model configurations; defaults to false
 - cache.ttlSeconds: non-negative finite cache lifetime in seconds; defaults to 86400
@@ -31601,7 +31565,6 @@ Recommended defaults:
 - use modelInfoFormat="omniroute" only for OmniRoute's documented /v1/models response; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="openrouter" only for OpenRouter's /v1/models response; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="ollama" for Ollama providers that expose the native /api/show endpoint; it makes one POST per discovered model, keeps going when individual models fail, and does not require modelInfoEndpoint unless Ollama is behind a non-standard path or proxy
-- use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy
 - configure caching only when the user requests it; it is disabled by default
 - the persisted discovery cache belongs to this plugin and is not a replacement for opencode.json
 
@@ -32811,8 +32774,8 @@ function providerList(value3) {
   const entries3 = Array.isArray(value3) ? value3 : value3 && typeof value3 === "object" && Array.isArray(value3.data) ? value3.data : [];
   return entries3.flatMap((entry) => {
     if (!entry || typeof entry !== "object") return [];
-    const record5 = entry;
-    const provider = record5.provider && typeof record5.provider === "object" ? record5.provider : entry;
+    const record4 = entry;
+    const provider = record4.provider && typeof record4.provider === "object" ? record4.provider : entry;
     return [provider];
   });
 }

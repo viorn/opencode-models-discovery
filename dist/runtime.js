@@ -30400,17 +30400,20 @@ function getServiceTierVariants(rawModel, capabilities) {
 __name(getServiceTierVariants, "getServiceTierVariants");
 function createOmniRouteEnricher(_data) {
   return {
-    enrich(model) {
-      const context3 = model.context_length;
+    enrich(model, context3) {
+      const contextLimit2 = hasUsableNumber6(model.context_length) ? model.context_length : hasUsableNumber6(model.max_input_tokens) ? model.max_input_tokens : void 0;
       const inputLimit = model.max_input_tokens;
       const output = model.max_output_tokens;
       const result3 = {};
-      if (hasUsableNumber6(context3)) {
+      if (hasUsableNumber6(contextLimit2)) {
         result3.limit = {
-          context: context3,
+          context: contextLimit2,
           ...hasUsableNumber6(inputLimit) ? { input: inputLimit } : {},
           ...hasUsableNumber6(output) ? { output } : {}
         };
+      }
+      if (context3.filterNonChat && typeof model.mode === "string" && model.mode.length > 0 && model.mode !== "chat") {
+        return { skip: true };
       }
       const capabilities = getCapabilities(model);
       const inputModalities = getModalities4(model.input_modalities);

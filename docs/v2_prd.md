@@ -171,7 +171,7 @@ The v2 adapter owns an in-memory inventory keyed by provider and model ID. The O
 type Inventory = Map<string, Map<string, DiscoveredV2Model>>
 ```
 
-The refresh operation constructs a replacement inventory before assigning it. Network and parsing failures are non-fatal; the provider transform retains already registered models and explicitly configured models remain available. When the background service restarts, the inventory is rebuilt from a fresh host-managed cache when V2 caching is enabled and available; otherwise normal discovery runs.
+The refresh operation constructs a replacement inventory before assigning it. Network and parsing failures are non-fatal; the provider transform retains already registered models and explicitly configured models remain available. When the background service restarts, the inventory is rebuilt from the host-managed cache when V2 caching is enabled and available. Startup accepts stale cache entries and applies them before any network request, then revalidates stale or missing providers in the background and replaces the inventory when the refresh completes; otherwise normal discovery runs.
 
 ### Catalog Composition And Precedence
 

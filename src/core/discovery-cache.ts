@@ -24,6 +24,15 @@ export interface DiscoveryCacheBackend {
   readonly remove?: (key: string) => Promise<void>
 }
 
+export interface DiscoveryCacheReadOptions {
+  /**
+   * Accept an entry whose TTL has expired. Identity and shape are still
+   * validated. Stale-while-revalidate callers use this to serve the last
+   * known inventory immediately and refresh it in the background.
+   */
+  readonly allowStale?: boolean
+}
+
 export function discoveryCacheKey(namespace: string, providerID: string): string {
   return `${namespace}:provider:${encodeURIComponent(providerID)}`
 }
@@ -42,6 +51,7 @@ export function parseDiscoveryCacheEntry(
   identity: DiscoveryCacheIdentity,
   ttlSeconds: number,
   now: number = Date.now(),
+  options?: DiscoveryCacheReadOptions,
 ): DiscoveryCacheEntry | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
   const entry = value as Partial<DiscoveryCacheEntry>
@@ -51,7 +61,7 @@ export function parseDiscoveryCacheEntry(
     entry.identity.endpoint !== identity.endpoint ||
     !sameOptional(entry.identity.modelInfoFormat, identity.modelInfoFormat) ||
     !sameOptional(entry.identity.modelInfoEndpoint, identity.modelInfoEndpoint) ||
-    !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now) ||
+    (!options?.allowStale && !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now)) ||
     !Array.isArray(entry.rawModels) ||
     !entry.enrichments || typeof entry.enrichments !== 'object' || Array.isArray(entry.enrichments)) {
     return undefined
@@ -96,9 +106,10 @@ export async function readDiscoveryCache(
   key: string,
   identity: DiscoveryCacheIdentity,
   ttlSeconds: number,
+  options?: DiscoveryCacheReadOptions,
 ): Promise<DiscoveryCacheEntry | undefined> {
   try {
-    return parseDiscoveryCacheEntry(await backend.get(key), identity, ttlSeconds)
+    return parseDiscoveryCacheEntry(await backend.get(key), identity, ttlSeconds, Date.now(), options)
   } catch {
     return undefined
   }

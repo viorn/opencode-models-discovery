@@ -5,7 +5,7 @@ import { mapToDiscoveredV2Model, usesGeneratedEfforts } from "../core/model-mapp
 import { discoverModelDrafts } from "../core/discovery-pipeline.js"
 import { isDiscoveredRawModel } from "../core/model-types.js"
 import { prepareModelEnricher, type ModelEnrichmentResult, type ModelEnricher } from "../core/model-enrichment.js"
-import { createDiscoveryCacheEntry, discoveryCacheKey, readDiscoveryCache, writeDiscoveryCache, type DiscoveryCacheBackend, type DiscoveryCacheEntry } from "../core/discovery-cache.js"
+import { createDiscoveryCacheEntry, discoveryCacheKey, isDiscoveryCacheFresh, readDiscoveryCache, writeDiscoveryCache, type DiscoveryCacheBackend, type DiscoveryCacheEntry } from "../core/discovery-cache.js"
 import { resolveModelInfoEnricher } from "../core/enricher-resolver.js"
 import { ModelInfoFormat } from "../types/plugin-config.js"
 import { createModelsDevReader } from "../utils/models-dev-fetcher.js"
@@ -56,16 +56,29 @@ function cachedEnricher(enrichments: Record<string, ModelEnrichmentResult>): Mod
   }
 }
 
+export type DiscoveryCacheSource = "fresh" | "stale" | "miss"
+
+export interface DiscoverInventoryOptions {
+  readonly force?: boolean
+  /**
+   * Serve only cached data and never perform a network request. Entries are
+   * accepted even after their TTL expires so that a slow revalidation never
+   * blocks startup; providers without a usable cache entry report `miss`.
+   */
+  readonly cacheOnly?: boolean
+  /** Restrict discovery to these providers, leaving the others untouched. */
+  readonly providerIDs?: ReadonlySet<string>
+  readonly logger?: DiscoveryLogger
+  readonly onFailure?: (failure: ProviderDiscoveryFailure) => void
+  readonly onCacheSource?: (providerID: string, source: DiscoveryCacheSource) => void
+}
+
 export async function discoverInventory(
   providers: readonly CatalogProvider[],
   discovery: ReadonlyMap<string, ProviderDiscoveryOptions>,
   fetcher: typeof fetch = fetch,
   storage?: DiscoveryCacheBackend,
-  options?: {
-    readonly force?: boolean
-    readonly logger?: DiscoveryLogger
-    readonly onFailure?: (failure: ProviderDiscoveryFailure) => void
-  },
+  options?: DiscoverInventoryOptions,
 ): Promise<Inventory> {
   const inventory: Inventory = new Map()
   const logger = options?.logger ?? defaultLogger
@@ -74,6 +87,7 @@ export async function discoverInventory(
   await Promise.all(providers.map(async (provider) => {
     const config = discovery.get(provider.id)
     if (!config) return
+    if (options?.providerIDs && !options.providerIDs.has(provider.id)) return
 
     const baseURL = typeof provider.settings.baseURL === "string" ? provider.settings.baseURL : undefined
     if (!baseURL) {
@@ -90,7 +104,9 @@ export async function discoverInventory(
     const cacheConfig = config.cache
     const cacheSupported = cacheConfig?.enabled === true && storage !== undefined
     const cacheReadable = cacheSupported && options?.force !== true
+    const cacheOnly = options?.cacheOnly === true
     const endpoint = config.endpoint
+    const ttlSeconds = cacheConfig?.ttlSeconds ?? 86_400
     let cached: DiscoveryCacheEntry | undefined
     if (cacheReadable) {
       cached = await readDiscoveryCache(storage, discoveryCacheKey("opencode.models-discovery.v2", provider.id), {
@@ -99,7 +115,13 @@ export async function discoverInventory(
         endpoint,
         modelInfoFormat: config.modelInfoFormat,
         modelInfoEndpoint: config.modelInfoEndpoint,
-      }, cacheConfig.ttlSeconds)
+      }, ttlSeconds, { allowStale: cacheOnly })
+    }
+    if (cached) {
+      options?.onCacheSource?.(provider.id, isDiscoveryCacheFresh(cached.fetchedAt, ttlSeconds) ? "fresh" : "stale")
+    } else if (cacheOnly) {
+      options?.onCacheSource?.(provider.id, "miss")
+      return
     }
 
     const resolvedApiKey = typeof provider.apiKey === "string" && provider.apiKey.trim().length > 0

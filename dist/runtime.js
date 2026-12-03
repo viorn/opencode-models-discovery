@@ -29167,11 +29167,11 @@ function sameOptional(left, right) {
   return left === right;
 }
 __name(sameOptional, "sameOptional");
-function parseDiscoveryCacheEntry(value3, identity2, ttlSeconds, now3 = Date.now()) {
+function parseDiscoveryCacheEntry(value3, identity2, ttlSeconds, now3 = Date.now(), options2) {
   if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) return void 0;
   const entry = value3;
   if (entry.version !== 1 || !entry.identity || typeof entry.fetchedAt !== "string") return void 0;
-  if (entry.identity.providerID !== identity2.providerID || entry.identity.baseURL !== identity2.baseURL || entry.identity.endpoint !== identity2.endpoint || !sameOptional(entry.identity.modelInfoFormat, identity2.modelInfoFormat) || !sameOptional(entry.identity.modelInfoEndpoint, identity2.modelInfoEndpoint) || !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now3) || !Array.isArray(entry.rawModels) || !entry.enrichments || typeof entry.enrichments !== "object" || Array.isArray(entry.enrichments)) {
+  if (entry.identity.providerID !== identity2.providerID || entry.identity.baseURL !== identity2.baseURL || entry.identity.endpoint !== identity2.endpoint || !sameOptional(entry.identity.modelInfoFormat, identity2.modelInfoFormat) || !sameOptional(entry.identity.modelInfoEndpoint, identity2.modelInfoEndpoint) || !options2?.allowStale && !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now3) || !Array.isArray(entry.rawModels) || !entry.enrichments || typeof entry.enrichments !== "object" || Array.isArray(entry.enrichments)) {
     return void 0;
   }
   return entry;
@@ -29204,9 +29204,9 @@ function sanitizeSensitiveFields(value3) {
   return cleaned;
 }
 __name(sanitizeSensitiveFields, "sanitizeSensitiveFields");
-async function readDiscoveryCache(backend, key6, identity2, ttlSeconds) {
+async function readDiscoveryCache(backend, key6, identity2, ttlSeconds, options2) {
   try {
-    return parseDiscoveryCacheEntry(await backend.get(key6), identity2, ttlSeconds);
+    return parseDiscoveryCacheEntry(await backend.get(key6), identity2, ttlSeconds, Date.now(), options2);
   } catch {
     return void 0;
   }
@@ -32066,6 +32066,7 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
   await Promise.all(providers.map(async (provider) => {
     const config = discovery.get(provider.id);
     if (!config) return;
+    if (options2?.providerIDs && !options2.providerIDs.has(provider.id)) return;
     const baseURL = typeof provider.settings.baseURL === "string" ? provider.settings.baseURL : void 0;
     if (!baseURL) {
       logger.warn(`Model discovery skipped for provider "${provider.id}": missing or invalid settings.baseURL`, {
@@ -32080,7 +32081,9 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
     const cacheConfig = config.cache;
     const cacheSupported = cacheConfig?.enabled === true && storage !== void 0;
     const cacheReadable = cacheSupported && options2?.force !== true;
+    const cacheOnly = options2?.cacheOnly === true;
     const endpoint = config.endpoint;
+    const ttlSeconds = cacheConfig?.ttlSeconds ?? 86400;
     let cached3;
     if (cacheReadable) {
       cached3 = await readDiscoveryCache(storage, discoveryCacheKey("opencode.models-discovery.v2", provider.id), {
@@ -32089,7 +32092,13 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
         endpoint,
         modelInfoFormat: config.modelInfoFormat,
         modelInfoEndpoint: config.modelInfoEndpoint
-      }, cacheConfig.ttlSeconds);
+      }, ttlSeconds, { allowStale: cacheOnly });
+    }
+    if (cached3) {
+      options2?.onCacheSource?.(provider.id, isDiscoveryCacheFresh(cached3.fetchedAt, ttlSeconds) ? "fresh" : "stale");
+    } else if (cacheOnly) {
+      options2?.onCacheSource?.(provider.id, "miss");
+      return;
     }
     const resolvedApiKey = typeof provider.apiKey === "string" && provider.apiKey.trim().length > 0 ? provider.apiKey.trim() : typeof provider.settings.apiKey === "string" && provider.settings.apiKey.trim().length > 0 ? provider.settings.apiKey.trim() : void 0;
     const url = new URL(config.endpoint, new URL(baseURL).origin).toString();
@@ -32950,9 +32959,12 @@ async function setupV2(ctx) {
       ctx.storage ? createV2StorageCache(ctx.storage) : void 0,
       {
         force,
+        cacheOnly: options2?.cacheOnly,
+        providerIDs: options2?.providerIDs,
         onFailure: /* @__PURE__ */ __name((failure) => {
           currentFailures.set(failure.providerID, failure);
-        }, "onFailure")
+        }, "onFailure"),
+        onCacheSource: options2?.onCacheSource
       }
     );
     for (const provider of resolved) {
@@ -33236,7 +33248,26 @@ async function setupV2(ctx) {
       }, "overrideDelete")
     });
   }
-  await refreshFromCurrentConfig();
+  const cacheSources = /* @__PURE__ */ new Map();
+  await refreshFromCurrentConfig(void 0, false, {
+    cacheOnly: true,
+    onCacheSource: /* @__PURE__ */ __name((providerID, source) => cacheSources.set(providerID, source), "onCacheSource")
+  });
+  const cachedInventoryReused = [...cacheSources.values()].some((source) => source !== "miss");
+  if (cachedInventoryReused) {
+    const staleOrMissing = new Set(
+      [...cacheSources].filter(([, source]) => source !== "fresh").map(([providerID]) => providerID)
+    );
+    if (staleOrMissing.size > 0) {
+      void refreshFromCurrentConfig(true, false, {
+        providerIDs: staleOrMissing,
+        emitEvents: true
+      }).catch(() => {
+      });
+    }
+  } else {
+    await refreshFromCurrentConfig();
+  }
   const abort = new AbortController();
   if (providers.length === 0) {
     void (async () => {

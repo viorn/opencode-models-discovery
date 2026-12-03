@@ -1,6 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import { createProviderController, type ConfiguredProvider, type Inventory } from "./catalog.js"
-import { discoverInventory, type CatalogProvider, type ProviderDiscoveryFailure } from "./discovery.js"
+import { discoverInventory, type CatalogProvider, type DiscoveryCacheSource, type ProviderDiscoveryFailure } from "./discovery.js"
 import { parseProviderDiscoveryOptions, type ProviderDiscoveryOptions } from "./provider-config.js"
 import { registerDiscoveryTools, type DiscoveryStatusInput, type DiscoveryStatusProviderReport, formatStatusReport } from "./tools.js"
 import type { RefreshResult } from "./tools.js"
@@ -12,6 +12,15 @@ import { applyModelOverride, deleteModelOverride, listModelOverrides, setModelOv
 
 export function integrationID(providerID: string): string {
   return providerID
+}
+
+interface InventoryRefreshOptions {
+  readonly emitEvents?: boolean
+  /** Serve cached inventory without network requests; used for the startup pass. */
+  readonly cacheOnly?: boolean
+  /** Refresh only these providers and keep the rest of the inventory as-is. */
+  readonly providerIDs?: ReadonlySet<string>
+  readonly onCacheSource?: (providerID: string, source: DiscoveryCacheSource) => void
 }
 
 interface ListedProvider {
@@ -133,7 +142,7 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
 
   const refreshInventoryInternal = async (
     force?: boolean,
-    options?: { readonly emitEvents?: boolean },
+    options?: InventoryRefreshOptions,
   ): Promise<RefreshResult> => {
     const resolved = await resolveProviderCredentials(ctx, providers)
     providers.splice(0, providers.length, ...resolved)
@@ -145,9 +154,12 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
       ctx.storage ? createV2StorageCache(ctx.storage) : undefined,
       {
         force,
+        cacheOnly: options?.cacheOnly,
+        providerIDs: options?.providerIDs,
         onFailure: (failure) => {
           currentFailures.set(failure.providerID, failure)
         },
+        onCacheSource: options?.onCacheSource,
       }
     )
     for (const provider of resolved) {
@@ -201,7 +213,7 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
   const refreshFromCurrentConfig = (
     force?: boolean,
     reloadProviderConfig = false,
-    options?: { readonly emitEvents?: boolean },
+    options?: InventoryRefreshOptions,
   ): Promise<RefreshResult> => {
     if (force) pendingRefreshForce = true
     if (activeRefresh) {
@@ -464,7 +476,30 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
     })
   }
 
-  await refreshFromCurrentConfig()
+  // Startup uses stale-while-revalidate: apply any cached inventory, including
+  // entries past their TTL, so models are available immediately. Stale or
+  // missing entries are then refreshed in the background. If no provider has a
+  // usable cache entry (for example on the very first run), fall back to the
+  // blocking refresh so the initial inventory is complete before setup returns.
+  const cacheSources = new Map<string, DiscoveryCacheSource>()
+  await refreshFromCurrentConfig(undefined, false, {
+    cacheOnly: true,
+    onCacheSource: (providerID, source) => cacheSources.set(providerID, source),
+  })
+  const cachedInventoryReused = [...cacheSources.values()].some((source) => source !== "miss")
+  if (cachedInventoryReused) {
+    const staleOrMissing = new Set(
+      [...cacheSources].filter(([, source]) => source !== "fresh").map(([providerID]) => providerID),
+    )
+    if (staleOrMissing.size > 0) {
+      void refreshFromCurrentConfig(true, false, {
+        providerIDs: staleOrMissing,
+        emitEvents: true,
+      }).catch(() => {})
+    }
+  } else {
+    await refreshFromCurrentConfig()
+  }
 
   const abort = new AbortController()
   if (providers.length === 0) {

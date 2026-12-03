@@ -139,7 +139,8 @@ Frequently used options:
 | `models.includeBy` / `excludeBy` | Filter raw top-level provider fields with `equals` or `match` |
 | `smartModelName` | Use provider-supplied human-friendly names when available |
 | `modelInfoFormat` | Enable provider-specific metadata enrichment |
-| `cache.enabled` | Enable provider model caching; disabled by default |
+| `cache.enabled` | Enable provider model caching; disabled by default. V2 serves cached models immediately at startup and revalidates stale entries in the background |
+| `cache.ttlSeconds` | Cache lifetime in seconds; expired entries are still served while a background refresh runs |
 
 See the [full configuration reference](docs/configuration.md) for defaults, filter semantics, cache behavior, model assembly, and V1/V2 differences.
 

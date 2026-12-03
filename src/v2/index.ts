@@ -219,7 +219,9 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
     if (activeRefresh) {
       return activeRefresh.then(() => refreshFromCurrentConfig(pendingRefreshForce, reloadProviderConfig, options))
     }
-    const runForce = force || pendingRefreshForce
+    // A cache-only pass must never be upgraded to a forced network refresh by an
+    // unrelated refresh that is already finished or pending.
+    const runForce = options?.cacheOnly === true ? false : force || pendingRefreshForce
     pendingRefreshForce = false
     activeRefresh = (async () => {
       try {
@@ -481,13 +483,14 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
   // missing entries are then refreshed in the background. If no provider has a
   // usable cache entry (for example on the very first run), fall back to the
   // blocking refresh so the initial inventory is complete before setup returns.
-  const cacheSources = new Map<string, DiscoveryCacheSource>()
-  await refreshFromCurrentConfig(undefined, false, {
-    cacheOnly: true,
-    onCacheSource: (providerID, source) => cacheSources.set(providerID, source),
-  })
-  const cachedInventoryReused = [...cacheSources.values()].some((source) => source !== "miss")
-  if (cachedInventoryReused) {
+  const primeFromCache = async (reloadProviderConfig = false): Promise<boolean> => {
+    const cacheSources = new Map<string, DiscoveryCacheSource>()
+    await refreshFromCurrentConfig(undefined, reloadProviderConfig, {
+      cacheOnly: true,
+      onCacheSource: (providerID, source) => cacheSources.set(providerID, source),
+    })
+    const reused = [...cacheSources.values()].some((source) => source !== "miss")
+    if (!reused) return false
     const staleOrMissing = new Set(
       [...cacheSources].filter(([, source]) => source !== "fresh").map(([providerID]) => providerID),
     )
@@ -497,15 +500,21 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
         emitEvents: true,
       }).catch(() => {})
     }
-  } else {
-    await refreshFromCurrentConfig()
+    return true
   }
+
+  const cachedInventoryReused = await primeFromCache()
+  if (!cachedInventoryReused) await refreshFromCurrentConfig()
 
   const abort = new AbortController()
   if (providers.length === 0) {
     void (async () => {
       for (let attempt = 0; attempt < 10 && !abort.signal.aborted; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 250))
+        // Providers may only become available after startup. Retry the cached
+        // inventory on each attempt so the first successful listing serves the
+        // cache immediately instead of blocking on the network.
+        if (await primeFromCache()) break
         const result = await refreshFromCurrentConfig()
         if (result.providers > 0) {
           break
@@ -526,7 +535,16 @@ export async function setupV2(ctx: Plugin.Context): Promise<() => void> {
             // Configuration and credential updates are delivered independently from the provider
             // registry. Reload the registry first so provider.list() observes the
             // new state before rebuilding the discovery inventory.
-            await refreshFromCurrentConfig(undefined, true, { emitEvents: true })
+            //
+            // When nothing is in the inventory yet (for example the providers were
+            // registered only after startup), prime it from the cache first so the
+            // stale-while-revalidate contract also holds on this path.
+            const primed = controller.getInventory().size === 0
+              ? await primeFromCache(true)
+              : false
+            if (!primed) {
+              await refreshFromCurrentConfig(undefined, true, { emitEvents: true })
+            }
           } catch {
             if (!abort.signal.aborted) {
               // should not happen, but if it does, we don't want to crash the plugin

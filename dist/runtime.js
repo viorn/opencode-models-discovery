@@ -33017,7 +33017,7 @@ async function setupV2(ctx) {
     if (activeRefresh) {
       return activeRefresh.then(() => refreshFromCurrentConfig(pendingRefreshForce, reloadProviderConfig, options2));
     }
-    const runForce = force || pendingRefreshForce;
+    const runForce = options2?.cacheOnly === true ? false : force || pendingRefreshForce;
     pendingRefreshForce = false;
     activeRefresh = (async () => {
       try {
@@ -33248,13 +33248,14 @@ async function setupV2(ctx) {
       }, "overrideDelete")
     });
   }
-  const cacheSources = /* @__PURE__ */ new Map();
-  await refreshFromCurrentConfig(void 0, false, {
-    cacheOnly: true,
-    onCacheSource: /* @__PURE__ */ __name((providerID, source) => cacheSources.set(providerID, source), "onCacheSource")
-  });
-  const cachedInventoryReused = [...cacheSources.values()].some((source) => source !== "miss");
-  if (cachedInventoryReused) {
+  const primeFromCache = /* @__PURE__ */ __name(async (reloadProviderConfig = false) => {
+    const cacheSources = /* @__PURE__ */ new Map();
+    await refreshFromCurrentConfig(void 0, reloadProviderConfig, {
+      cacheOnly: true,
+      onCacheSource: /* @__PURE__ */ __name((providerID, source) => cacheSources.set(providerID, source), "onCacheSource")
+    });
+    const reused = [...cacheSources.values()].some((source) => source !== "miss");
+    if (!reused) return false;
     const staleOrMissing = new Set(
       [...cacheSources].filter(([, source]) => source !== "fresh").map(([providerID]) => providerID)
     );
@@ -33265,14 +33266,16 @@ async function setupV2(ctx) {
       }).catch(() => {
       });
     }
-  } else {
-    await refreshFromCurrentConfig();
-  }
+    return true;
+  }, "primeFromCache");
+  const cachedInventoryReused = await primeFromCache();
+  if (!cachedInventoryReused) await refreshFromCurrentConfig();
   const abort = new AbortController();
   if (providers.length === 0) {
     void (async () => {
       for (let attempt2 = 0; attempt2 < 10 && !abort.signal.aborted; attempt2++) {
         await new Promise((resolve3) => setTimeout(resolve3, 250));
+        if (await primeFromCache()) break;
         const result3 = await refreshFromCurrentConfig();
         if (result3.providers > 0) {
           break;
@@ -33285,7 +33288,10 @@ async function setupV2(ctx) {
       for await (const event of ctx.event.subscribe({ signal: abort.signal })) {
         if (event.type === "config.updated" || event.type === "credential.updated" || event.type === "credential.switched" || event.type === "integration.updated") {
           try {
-            await refreshFromCurrentConfig(void 0, true, { emitEvents: true });
+            const primed = controller.getInventory().size === 0 ? await primeFromCache(true) : false;
+            if (!primed) {
+              await refreshFromCurrentConfig(void 0, true, { emitEvents: true });
+            }
           } catch {
             if (!abort.signal.aborted) {
             }

@@ -28,19 +28,34 @@ function modalities(value: unknown): string[] | undefined {
 interface ModelFlags {
   readonly chat?: boolean
   readonly vision?: boolean
+  readonly thinking?: boolean
 }
 
 /**
- * LocalAI reports flags as `["chat", "vision"]` in `/v1/models/capabilities`,
- * while `/api/models/capabilities` uses an object of booleans. Accept both so the
- * same mapping works for either endpoint shape.
+ * LocalAI reports flags as `["chat", "vision", "thinking"]` in
+ * `/v1/models/capabilities`, while `/api/models/capabilities` uses the same
+ * names behind a `FLAG_` prefix (`FLAG_CHAT`, `FLAG_VISION`, ...). Both shapes
+ * are normalised to lowercase bare names here, so one mapping serves either
+ * endpoint.
  */
+function flagNames(value: unknown): Set<string> | undefined {
+  if (!Array.isArray(value)) return undefined
+
+  return new Set(value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim().toLowerCase())
+    .map((item) => item.startsWith('flag_') ? item.slice('flag_'.length) : item)
+    .filter((item) => item.length > 0))
+}
+
 function flags(value: unknown): ModelFlags {
-  if (Array.isArray(value)) {
-    const names = new Set(value
-      .filter((item): item is string => typeof item === 'string')
-      .map((item) => item.trim().toLowerCase()))
-    return { chat: names.has('chat'), vision: names.has('vision') }
+  const names = flagNames(value)
+  if (names) {
+    return {
+      chat: names.has('chat'),
+      vision: names.has('vision'),
+      thinking: names.has('thinking'),
+    }
   }
 
   const source = record(value)
@@ -48,6 +63,7 @@ function flags(value: unknown): ModelFlags {
   return {
     ...(typeof source.chat === 'boolean' ? { chat: source.chat } : {}),
     ...(typeof source.vision === 'boolean' ? { vision: source.vision } : {}),
+    ...(typeof source.thinking === 'boolean' ? { thinking: source.thinking } : {}),
   }
 }
 
@@ -72,6 +88,10 @@ export function createLocalAIEnricher(data: unknown): ModelEnricher {
       const entry = index.get(model.id)
       if (!entry) return {}
 
+      // A disabled model answers 403 "model is disabled and cannot be loaded",
+      // so it must not appear in the inventory at all.
+      if (entry.disabled === true) return { skip: true }
+
       const modelFlags = flags(entry.capabilities)
       if (context.filterNonChat && modelFlags.chat === false) return { skip: true }
 
@@ -89,6 +109,7 @@ export function createLocalAIEnricher(data: unknown): ModelEnricher {
               },
             }
           : {}),
+        ...(modelFlags.thinking === true ? { reasoning: true } : {}),
       }
     },
   }

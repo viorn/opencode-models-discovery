@@ -74,4 +74,61 @@ describe('native LocalAI enricher', () => {
   it('ignores models missing from the capabilities listing', () => {
     expect(enrich([{ id: 'other', context_size: 8192 }], 'test-model')).toEqual({})
   })
+
+  it('marks a model with the thinking capability as reasoning-capable', () => {
+    const result = enrich([{
+      id: 'ornith-1.5-35b-a3b-q4',
+      capabilities: ['chat', 'vision', 'thinking'],
+      input_modalities: ['text', 'image'],
+      output_modalities: ['text'],
+      context_size: 98304,
+    }], 'ornith-1.5-35b-a3b-q4')
+
+    expect(result.reasoning).toBe(true)
+  })
+
+  it('accepts the /api/models/capabilities FLAG_ names', () => {
+    const entries = [
+      {
+        id: 'chat-model',
+        capabilities: ['FLAG_CHAT', 'FLAG_VISION', 'FLAG_THINKING'],
+        context_size: 98304,
+      },
+      {
+        id: 'speech-model',
+        capabilities: ['FLAG_TTS'],
+        context_size: 4096,
+      },
+    ]
+
+    const chat = enrich(entries, 'chat-model', true)
+    expect(chat.skip).toBeUndefined()
+    expect(chat.reasoning).toBe(true)
+    expect(chat.limit).toEqual({ context: 98304, output: 32000 })
+    expect(enrich(entries, 'speech-model', true).skip).toBe(true)
+    expect(enrich(entries, 'speech-model', false).skip).toBeUndefined()
+  })
+
+  it('skips models LocalAI reports as disabled', () => {
+    const entries = [{
+      id: 'disabled-model',
+      capabilities: ['chat'],
+      context_size: 262144,
+      disabled: true,
+    }]
+
+    expect(enrich(entries, 'disabled-model', true)).toEqual({ skip: true })
+    expect(enrich(entries, 'disabled-model', false)).toEqual({ skip: true })
+  })
+
+  it('keeps a model whose disabled flag is false or absent', () => {
+    const entries = [{
+      id: 'enabled-model',
+      capabilities: ['chat'],
+      context_size: 262144,
+      disabled: false,
+    }]
+
+    expect(enrich(entries, 'enabled-model', true).skip).toBeUndefined()
+  })
 })

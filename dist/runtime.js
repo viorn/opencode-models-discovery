@@ -31142,16 +31142,26 @@ function modalities5(value3) {
   return result3.length > 0 ? result3 : void 0;
 }
 __name(modalities5, "modalities");
+function flagNames(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  return new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item.startsWith("flag_") ? item.slice("flag_".length) : item).filter((item) => item.length > 0));
+}
+__name(flagNames, "flagNames");
 function flags(value3) {
-  if (Array.isArray(value3)) {
-    const names = new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()));
-    return { chat: names.has("chat"), vision: names.has("vision") };
+  const names = flagNames(value3);
+  if (names) {
+    return {
+      chat: names.has("chat"),
+      vision: names.has("vision"),
+      thinking: names.has("thinking")
+    };
   }
   const source = record6(value3);
   if (!source) return {};
   return {
     ...typeof source.chat === "boolean" ? { chat: source.chat } : {},
-    ...typeof source.vision === "boolean" ? { vision: source.vision } : {}
+    ...typeof source.vision === "boolean" ? { vision: source.vision } : {},
+    ...typeof source.thinking === "boolean" ? { thinking: source.thinking } : {}
   };
 }
 __name(flags, "flags");
@@ -31173,6 +31183,7 @@ function createLocalAIEnricher(data) {
     enrich(model, context3) {
       const entry = index2.get(model.id);
       if (!entry) return {};
+      if (entry.disabled === true) return { skip: true };
       const modelFlags = flags(entry.capabilities);
       if (context3.filterNonChat && modelFlags.chat === false) return { skip: true };
       const limit = createModelLimits(positive(entry.context_size));
@@ -31185,7 +31196,8 @@ function createLocalAIEnricher(data) {
             ...input ? { input } : {},
             ...output ? { output } : {}
           }
-        } : {}
+        } : {},
+        ...modelFlags.thinking === true ? { reasoning: true } : {}
       };
     }
   };
@@ -31788,7 +31800,7 @@ Supported plugin options under provider.<id>.options.modelsDiscovery:
 - modelInfoFormat="kodikrouter": read kodikrouter's inline /v1/models context_window, max_completion_tokens, per-million prices, modalities, and reasoning efforts without another request
 - modelInfoFormat="routerai": read routerai's inline /v1/models context_length, per-token pricing, modalities, and reasoning flags without another request
 - modelInfoFormat="ollama": discover through the normal /v1/models endpoint, then read per-model context length and capabilities from Ollama's native POST /api/show endpoint
-- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision capability flags from LocalAI's /v1/models/capabilities listing in a single request
+- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision/thinking capability flags from LocalAI's /v1/models/capabilities listing in a single request; thinking sets reasoning and models LocalAI reports as disabled are skipped
 - filterNonChat: when LiteLLM model info is available, skip non-chat models by default
 - cache.enabled: opt in to a provider-scoped persisted discovery cache of filtered and enriched model configurations; defaults to false
 - cache.ttlSeconds: non-negative finite cache lifetime in seconds; defaults to 86400
@@ -31820,7 +31832,7 @@ Recommended defaults:
 - use modelInfoFormat="kodikrouter" only for kodikrouter /v1/models responses; it filters models without a "chat" api_surfaces entry when filterNonChat is on
 - use modelInfoFormat="routerai" only for routerai /v1/models responses; it publishes no output-token limit, so limit.output stays at the plugin default, and it filters models without "text" in architecture.output_modalities when filterNonChat is on
 - use modelInfoFormat="ollama" for Ollama providers that expose the native /api/show endpoint; it makes one POST per discovered model, keeps going when individual models fail, and does not require modelInfoEndpoint unless Ollama is behind a non-standard path or proxy
-- use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy
+- use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy; the FLAG_CHAT/FLAG_VISION/FLAG_THINKING names from /api/models/capabilities are accepted too, and disabled models are skipped
 - configure caching only when the user requests it; it is disabled by default
 - the persisted discovery cache belongs to this plugin and is not a replacement for opencode.json
 

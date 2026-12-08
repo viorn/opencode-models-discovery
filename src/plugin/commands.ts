@@ -130,7 +130,7 @@ Supported plugin options under provider.<id>.options.modelsDiscovery:
 - modelInfoFormat="kodikrouter": read kodikrouter's inline /v1/models context_window, max_completion_tokens, per-million prices, modalities, and reasoning efforts without another request
 - modelInfoFormat="routerai": read routerai's inline /v1/models context_length, per-token pricing, modalities, and reasoning flags without another request
 - modelInfoFormat="ollama": discover through the normal /v1/models endpoint, then read per-model context length and capabilities from Ollama's native POST /api/show endpoint
-- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision capability flags from LocalAI's /v1/models/capabilities listing in a single request
+- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision/thinking capability flags from LocalAI's /v1/models/capabilities listing in a single request; thinking sets reasoning and models LocalAI reports as disabled are skipped
 - filterNonChat: when LiteLLM model info is available, skip non-chat models by default
 - cache.enabled: opt in to a provider-scoped persisted discovery cache of filtered and enriched model configurations; defaults to false
 - cache.ttlSeconds: non-negative finite cache lifetime in seconds; defaults to 86400
@@ -162,7 +162,7 @@ Recommended defaults:
 - use modelInfoFormat="kodikrouter" only for kodikrouter /v1/models responses; it filters models without a "chat" api_surfaces entry when filterNonChat is on
 - use modelInfoFormat="routerai" only for routerai /v1/models responses; it publishes no output-token limit, so limit.output stays at the plugin default, and it filters models without "text" in architecture.output_modalities when filterNonChat is on
 - use modelInfoFormat="ollama" for Ollama providers that expose the native /api/show endpoint; it makes one POST per discovered model, keeps going when individual models fail, and does not require modelInfoEndpoint unless Ollama is behind a non-standard path or proxy
-- use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy
+- use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy; the FLAG_CHAT/FLAG_VISION/FLAG_THINKING names from /api/models/capabilities are accepted too, and disabled models are skipped
 - configure caching only when the user requests it; it is disabled by default
 - the persisted discovery cache belongs to this plugin and is not a replacement for opencode.json
 

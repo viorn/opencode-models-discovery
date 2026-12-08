@@ -64,6 +64,21 @@ describe('routerai model info enricher', () => {
       .toEqual({ modalities: { input: ['text', 'image'], output: ['text'] } })
   })
 
+  it('skips non-text outputs that OpenCode has no modality name for', () => {
+    const enricher = createRouterAIEnricher(null)
+
+    expect(enricher.enrich({ id: 'a/embed', architecture: { output_modalities: ['embeddings'] } }, { filterNonChat: true }))
+      .toEqual({ skip: true })
+    expect(enricher.enrich({ id: 'a/decision', architecture: { output_modalities: ['decisions'] } }, { filterNonChat: true }))
+      .toEqual({ skip: true })
+    expect(enricher.enrich({ id: 'a/rerank', architecture: { output_modalities: ['rerank'] } }, { filterNonChat: true }))
+      .toEqual({ skip: true })
+    expect(enricher.enrich({ id: 'a/embed', architecture: { output_modalities: ['embeddings'] } }, { filterNonChat: false }))
+      .toEqual({})
+    expect(enricher.enrich({ id: 'a/mixed', architecture: { output_modalities: ['text', 'audio'] } }, { filterNonChat: true }))
+      .toEqual({ modalities: { output: ['text', 'audio'] } })
+  })
+
   it('detects reasoning from supported parameters alone', () => {
     const enricher = createRouterAIEnricher(null)
 

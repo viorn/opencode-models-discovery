@@ -3,6 +3,7 @@ import { createModelLimits } from '../../core/model-types'
 
 const SUPPORTED_MODALITIES = new Set(['text', 'audio', 'image', 'video', 'pdf'])
 const SUPPORTED_REASONING_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])
+const REASONING_PARAMETERS = new Set(['reasoning', 'reasoning_effort', 'include_reasoning'])
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -92,7 +93,14 @@ export function createKodikrouterEnricher(_data: unknown): ModelEnricher {
       const reasoning = record(model.reasoning)
       const variants = reasoningVariants(reasoning)
       if (variants) result.variants = variants
-      if (reasoning?.mandatory === true || reasoning?.default_enabled === true || variants) {
+      // A `reasoning` object that only says `mandatory: false` does not mean the
+      // model lacks reasoning; accepting the reasoning parameters does.
+      if (
+        reasoning?.mandatory === true ||
+        reasoning?.default_enabled === true ||
+        variants ||
+        supportedParameters.some((parameter) => REASONING_PARAMETERS.has(parameter))
+      ) {
         result.reasoning = true
       }
 

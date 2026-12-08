@@ -160,7 +160,7 @@ Recommended defaults:
 - use modelInfoFormat="omniroute" only for OmniRoute's documented /v1/models response; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="openrouter" only for OpenRouter's /v1/models response; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="kodikrouter" only for kodikrouter /v1/models responses; it filters models without a "chat" api_surfaces entry when filterNonChat is on
-- use modelInfoFormat="routerai" only for routerai /v1/models responses; it publishes no output-token limit, so limit.output stays at the plugin default
+- use modelInfoFormat="routerai" only for routerai /v1/models responses; it publishes no output-token limit, so limit.output stays at the plugin default, and it filters models without "text" in architecture.output_modalities when filterNonChat is on
 - use modelInfoFormat="ollama" for Ollama providers that expose the native /api/show endpoint; it makes one POST per discovered model, keeps going when individual models fail, and does not require modelInfoEndpoint unless Ollama is behind a non-standard path or proxy
 - use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy
 - configure caching only when the user requests it; it is disabled by default

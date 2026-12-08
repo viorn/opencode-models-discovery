@@ -90,6 +90,28 @@ describe('kodikrouter model info enricher', () => {
       .toEqual({ limit: { context: 16_000, output: 16_000 } })
   })
 
+  it('detects reasoning from supported parameters when the reasoning object is inert', () => {
+    const enricher = createKodikrouterEnricher(null)
+
+    expect(enricher.enrich({
+      id: 'qwen/qwen3.5-flash-02-23',
+      supported_parameters: ['reasoning', 'temperature'],
+      reasoning: { mandatory: false },
+    }, { filterNonChat: true })).toEqual({ temperature: true, reasoning: true })
+
+    expect(enricher.enrich({
+      id: 'kodikrouter/auto',
+      supported_parameters: ['include_reasoning', 'reasoning_effort'],
+      reasoning: null,
+    }, { filterNonChat: true })).toEqual({ temperature: false, reasoning: true })
+
+    expect(enricher.enrich({
+      id: 'rekaai/reka-edge',
+      supported_parameters: ['tools'],
+      reasoning: { mandatory: false },
+    }, { filterNonChat: true })).toEqual({ toolCall: true, temperature: false })
+  })
+
   it('leaves malformed optional metadata unset', () => {
     const result = createKodikrouterEnricher(null).enrich({
       id: 'provider/model',

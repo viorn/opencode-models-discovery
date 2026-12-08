@@ -33,6 +33,22 @@ function modalities(value: unknown): string[] | undefined {
 }
 
 /**
+ * The chat filter must see every declared output, including ones OpenCode has
+ * no modality name for (`embeddings`, `decisions`, `rerank`, `transcription`,
+ * `3d`). Normalising first would erase those and let non-chat models through.
+ */
+function rawModalities(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+
+  const result = value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => item.length > 0)
+
+  return result.length > 0 ? result : undefined
+}
+
+/**
  * Routerai quotes prices per single token and declares the unit next to each
  * price. Only token-priced sides become OpenCode's per-million `cost`; an
  * `image_output`, `seconds`, or `request` unit would turn into a nonsense
@@ -54,8 +70,9 @@ export function createRouterAIEnricher(_data: unknown): ModelEnricher {
   return {
     enrich(model, context) {
       const architecture = record(model.architecture)
+      const declaredOutputs = rawModalities(architecture?.output_modalities)
       const outputModalities = modalities(architecture?.output_modalities)
-      if (context.filterNonChat && outputModalities && !outputModalities.includes('text')) {
+      if (context.filterNonChat && declaredOutputs && !declaredOutputs.includes('text')) {
         return { skip: true }
       }
 

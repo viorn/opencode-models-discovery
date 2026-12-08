@@ -12066,11 +12066,11 @@ var fromReadonlyRecord = /* @__PURE__ */ __name((cookies) => {
   return self;
 }, "fromReadonlyRecord");
 var fromIterable8 = /* @__PURE__ */ __name((cookies) => {
-  const record5 = {};
+  const record7 = {};
   for (const cookie of cookies) {
-    assignProperty(record5, cookie.name, cookie);
+    assignProperty(record7, cookie.name, cookie);
   }
-  return fromReadonlyRecord(record5);
+  return fromReadonlyRecord(record7);
 }, "fromIterable");
 var fromSetCookie = /* @__PURE__ */ __name((headers) => {
   const arrayHeaders = typeof headers === "string" ? [headers] : headers;
@@ -12317,13 +12317,13 @@ function serializeCookie(self) {
 }
 __name(serializeCookie, "serializeCookie");
 var toRecord = /* @__PURE__ */ __name((self) => {
-  const record5 = {};
+  const record7 = {};
   const cookies = Object.values(self.cookies);
   for (let index2 = 0; index2 < cookies.length; index2++) {
     const cookie = cookies[index2];
-    assignProperty(record5, cookie.name, cookie.value);
+    assignProperty(record7, cookie.name, cookie.value);
   }
-  return record5;
+  return record7;
 }, "toRecord");
 var toSetCookieHeaders = /* @__PURE__ */ __name((self) => Object.values(self.cookies).map(serializeCookie), "toSetCookieHeaders");
 var tryDecodeURIComponent = /* @__PURE__ */ __name((str) => {
@@ -15102,11 +15102,11 @@ var Objects = class extends ASTNodeImpl {
           return yield* fail5(new InvalidType(ast, input, options2));
         }
         compileMembers();
-        const record5 = input;
+        const record7 = input;
         const out = {};
         const state = {
           ast,
-          input: record5,
+          input: record7,
           out,
           issues: void 0,
           options: options2
@@ -15114,7 +15114,7 @@ var Objects = class extends ASTNodeImpl {
         const errorsAllOption = options2.errors === "all";
         const onExcessPropertyError = options2.onExcessProperty === "error";
         const concurrency = options2.concurrency === void 0 ? 1 : resolveConcurrency(options2.concurrency);
-        const indexKeys = indexCount && onExcessPropertyError ? ast.indexSignatures.map((index2) => getIndexSignatureKeys(record5, index2.parameter, options2)) : void 0;
+        const indexKeys = indexCount && onExcessPropertyError ? ast.indexSignatures.map((index2) => getIndexSignatureKeys(record7, index2.parameter, options2)) : void 0;
         if (onExcessPropertyError) {
           const coveredKeys = indexKeys ? new Set(expectedKeys) : expectedKeys;
           if (indexKeys) {
@@ -15122,11 +15122,11 @@ var Objects = class extends ASTNodeImpl {
               for (const key6 of keys4) coveredKeys.add(key6);
             }
           }
-          const inputKeys = Reflect.ownKeys(record5);
+          const inputKeys = Reflect.ownKeys(record7);
           for (let i = 0; i < inputKeys.length; i++) {
             const key6 = inputKeys[i];
-            if (!coveredKeys.has(key6) && Object.prototype.propertyIsEnumerable.call(record5, key6)) {
-              const unexpected = new UnexpectedKey(ast, record5[key6], options2);
+            if (!coveredKeys.has(key6) && Object.prototype.propertyIsEnumerable.call(record7, key6)) {
+              const unexpected = new UnexpectedKey(ast, record7[key6], options2);
               const issue = new Pointer([key6], unexpected);
               if (errorsAllOption) {
                 if (state.issues) {
@@ -15151,7 +15151,7 @@ var Objects = class extends ASTNodeImpl {
           for (let i = 0; i < indexCount; i++) {
             const index2 = indexes[i];
             const parse3 = index2.is.parameter === string2 ? parseStringIndex : parseIndex;
-            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record5) : getIndexSignatureKeys(record5, index2.is.parameter, options2));
+            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record7) : getIndexSignatureKeys(record7, index2.is.parameter, options2));
             for (let j = 0; j < keys4.length; j++) {
               const eff = parse3(state, keys4[j], index2);
               if (!effectIsExit(eff)) yield* eff;
@@ -15162,7 +15162,7 @@ var Objects = class extends ASTNodeImpl {
           const keyPairs = empty2();
           for (let i = 0; i < indexCount; i++) {
             const index2 = indexes[i];
-            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record5) : getIndexSignatureKeys(record5, index2.is.parameter, options2));
+            const keys4 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record7) : getIndexSignatureKeys(record7, index2.is.parameter, options2));
             for (let j = 0; j < keys4.length; j++) {
               keyPairs.push([keys4[j], index2]);
             }
@@ -15205,11 +15205,11 @@ var Objects = class extends ASTNodeImpl {
         return fail5(new InvalidType(ast, input, options2));
       }
       const props = compileMembers();
-      const record5 = input;
+      const record7 = input;
       const out = {};
       const state = {
         ast,
-        input: record5,
+        input: record7,
         out,
         issues: void 0,
         options: options2
@@ -15218,8 +15218,8 @@ var Objects = class extends ASTNodeImpl {
         for (let index2 = 0; index2 < props.length; index2++) {
           const property = props[index2];
           const name = property.name;
-          const hasKey = hasPropertySignature(record5, name);
-          const value3 = hasKey ? record5[name] : missing;
+          const hasKey = hasPropertySignature(record7, name);
+          const value3 = hasKey ? record7[name] : missing;
           const exit3 = property.parser(value3, options2);
           if (!effectIsExit(exit3)) {
             return resume(state, index2, exit3);
@@ -15330,15 +15330,15 @@ function structWithRest(ast, records) {
   let propertySignatures = ast.propertySignatures;
   let indexSignatures = ast.indexSignatures;
   let checks = ast.checks;
-  for (const record5 of records) {
-    for (const propertySignature of record5.propertySignatures) {
+  for (const record7 of records) {
+    for (const propertySignature of record7.propertySignatures) {
       if (propertySignatures.some((ps) => ps.name === propertySignature.name)) {
         throw new Error(`Duplicate identifier: ${JSON.stringify(propertySignature.name)}. ts(2300)`);
       }
     }
-    propertySignatures = propertySignatures.concat(record5.propertySignatures);
-    indexSignatures = indexSignatures.concat(record5.indexSignatures);
-    checks = combineChecks(checks, record5.checks);
+    propertySignatures = propertySignatures.concat(record7.propertySignatures);
+    indexSignatures = indexSignatures.concat(record7.indexSignatures);
+    checks = combineChecks(checks, record7.checks);
   }
   return new Objects(propertySignatures, indexSignatures, void 0, checks);
 }
@@ -24632,8 +24632,8 @@ var dnsRecordOfType = /* @__PURE__ */ __name((type, fields) => declare((u) => is
         }, input, options2));
       }, "decode"),
       // Records hold only their tag and fields as own properties.
-      encode: /* @__PURE__ */ __name((record5) => succeed6({
-        ...record5
+      encode: /* @__PURE__ */ __name((record7) => succeed6({
+        ...record7
       }), "encode")
     }));
   }, "toCodecJson")
@@ -29036,8 +29036,10 @@ var ModelInfoFormat = /* @__PURE__ */ ((ModelInfoFormat2) => {
   ModelInfoFormat2["LlamaSwap"] = "llama-swap";
   ModelInfoFormat2["OmniRoute"] = "omniroute";
   ModelInfoFormat2["OpenRouter"] = "openrouter";
+  ModelInfoFormat2["RouterAI"] = "routerai";
   ModelInfoFormat2["Ollama"] = "ollama";
   ModelInfoFormat2["Gproxy"] = "gproxy";
+  ModelInfoFormat2["Kodikrouter"] = "kodikrouter";
   ModelInfoFormat2["LocalAI"] = "localai";
   ModelInfoFormat2["LiteLLMInline"] = "litellm-inline";
   return ModelInfoFormat2;
@@ -29641,8 +29643,8 @@ __name(parseNonNegativeNumber, "parseNonNegativeNumber");
 function getModalities(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities6 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
+  return modalities6.length > 0 ? modalities6 : void 0;
 }
 __name(getModalities, "getModalities");
 var SUPPORTED_REASONING_TIERS = {
@@ -29780,8 +29782,8 @@ __name(createReasoningVariants, "createReasoningVariants");
 function getModalities2(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => supportedModalities.has(item)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities6 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => supportedModalities.has(item)))];
+  return modalities6.length > 0 ? modalities6 : void 0;
 }
 __name(getModalities2, "getModalities");
 function buildModalities(info) {
@@ -29848,9 +29850,9 @@ function getLiteLLMModelInfo(entry) {
   const result3 = {};
   const displayName2 = info.display_name;
   if (typeof displayName2 === "string" && displayName2.trim().length > 0) result3.metadataName = displayName2;
-  const modalities4 = buildModalities(info);
-  if (modalities4) {
-    result3.modalities = modalities4;
+  const modalities6 = buildModalities(info);
+  if (modalities6) {
+    result3.modalities = modalities6;
   }
   const contextLimit2 = hasUsableNumber2(info.max_input_tokens) ? info.max_input_tokens : hasUsableNumber2(info.max_tokens) ? info.max_tokens : void 0;
   const inputLimit = hasUsableNumber2(info.max_input_tokens) ? info.max_input_tokens : void 0;
@@ -29995,8 +29997,8 @@ __name(getRecord, "getRecord");
 function getModalities3(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities6 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).filter((modality) => supportedModalities.has(modality)))];
+  return modalities6.length > 0 ? modalities6 : void 0;
 }
 __name(getModalities3, "getModalities");
 function getLlamaSwapMetadata(rawModel) {
@@ -30343,8 +30345,8 @@ __name(hasUsableNumber6, "hasUsableNumber");
 function getModalities4(value3) {
   if (!Array.isArray(value3)) return void 0;
   const supportedModalities = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-  const modalities4 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
-  return modalities4.length > 0 ? modalities4 : void 0;
+  const modalities6 = [...new Set(value3.filter((modality) => typeof modality === "string").map((modality) => modality.trim().toLowerCase()).map((modality) => modality === "speech" ? "audio" : modality).filter((modality) => supportedModalities.has(modality)))];
+  return modalities6.length > 0 ? modalities6 : void 0;
 }
 __name(getModalities4, "getModalities");
 function getCapabilities(rawModel) {
@@ -30635,6 +30637,96 @@ function createOpenRouterEnricher(_data) {
 }
 __name(createOpenRouterEnricher, "createOpenRouterEnricher");
 
+// src/utils/model-info/routerai.ts
+var SUPPORTED_MODALITIES2 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
+var REASONING_PARAMETERS = /* @__PURE__ */ new Set(["reasoning", "reasoning_effort", "include_reasoning"]);
+function record3(value3) {
+  return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
+}
+__name(record3, "record");
+function positiveNumber2(value3) {
+  return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0 ? value3 : void 0;
+}
+__name(positiveNumber2, "positiveNumber");
+function stringList(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const items = value3.filter((item) => typeof item === "string");
+  return items.length > 0 ? items : void 0;
+}
+__name(stringList, "stringList");
+function modalities2(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES2.has(item)))];
+  return result3.length > 0 ? result3 : void 0;
+}
+__name(modalities2, "modalities");
+function rawModalities(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const result3 = value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).filter((item) => item.length > 0);
+  return result3.length > 0 ? result3 : void 0;
+}
+__name(rawModalities, "rawModalities");
+function perMillionTokenCost(value3, unit) {
+  if (unit !== "token") return void 0;
+  const parsed = typeof value3 === "number" ? value3 : typeof value3 === "string" && value3.trim() !== "" ? Number(value3) : void 0;
+  if (typeof parsed !== "number" || !Number.isFinite(parsed) || parsed < 0) return void 0;
+  const perMillion = parsed * 1e6;
+  return Number.isFinite(perMillion) ? Number(perMillion.toPrecision(15)) : void 0;
+}
+__name(perMillionTokenCost, "perMillionTokenCost");
+function createRouterAIEnricher(_data) {
+  return {
+    enrich(model, context3) {
+      const architecture = record3(model.architecture);
+      const declaredOutputs = rawModalities(architecture?.output_modalities);
+      const outputModalities = modalities2(architecture?.output_modalities);
+      if (context3.filterNonChat && declaredOutputs && !declaredOutputs.includes("text")) {
+        return { skip: true };
+      }
+      const result3 = {};
+      const name = model.name;
+      if (typeof name === "string" && name.trim().length > 0) {
+        result3.metadataName = name.trim();
+      }
+      const limits = createModelLimits(positiveNumber2(model.context_length));
+      if (limits) result3.limit = limits;
+      const inputModalities = modalities2(architecture?.input_modalities);
+      if (inputModalities || outputModalities) {
+        result3.modalities = {
+          ...inputModalities ? { input: inputModalities } : {},
+          ...outputModalities ? { output: outputModalities } : {}
+        };
+      }
+      const pricing = record3(model.pricing);
+      const units = record3(model.pricing_units);
+      const input = perMillionTokenCost(pricing?.prompt, units?.prompt);
+      const output = perMillionTokenCost(pricing?.completion, units?.completion);
+      if (input !== void 0 && output !== void 0) {
+        const cacheRead = perMillionTokenCost(pricing?.input_cache_read, units?.input_cache_read);
+        const cacheWrite = perMillionTokenCost(pricing?.input_cache_write, units?.input_cache_write);
+        result3.cost = {
+          input,
+          output,
+          ...cacheRead !== void 0 && cacheRead > 0 ? { cache_read: cacheRead } : {},
+          ...cacheWrite !== void 0 && cacheWrite > 0 ? { cache_write: cacheWrite } : {}
+        };
+      }
+      const supportedParameters = stringList(model.supported_parameters) ?? [];
+      if (supportedParameters.includes("tools") || supportedParameters.includes("tool_choice")) {
+        result3.toolCall = true;
+      }
+      if (supportedParameters.length > 0) {
+        result3.temperature = supportedParameters.includes("temperature");
+      }
+      if (supportedParameters.some((parameter) => REASONING_PARAMETERS.has(parameter))) {
+        result3.reasoning = true;
+      }
+      return result3;
+    }
+  };
+}
+__name(createRouterAIEnricher, "createRouterAIEnricher");
+
 // src/core/model-info-url.ts
 function buildModelInfoURL(baseURL, endpoint) {
   if (/^https?:\/\//i.test(endpoint)) {
@@ -30652,10 +30744,10 @@ function isRecord2(value3) {
   return !!value3 && typeof value3 === "object" && !Array.isArray(value3);
 }
 __name(isRecord2, "isRecord");
-function positiveNumber2(value3) {
+function positiveNumber3(value3) {
   return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0 ? value3 : void 0;
 }
-__name(positiveNumber2, "positiveNumber");
+__name(positiveNumber3, "positiveNumber");
 function parseCapabilities(value3) {
   const capabilities = /* @__PURE__ */ new Set();
   if (!Array.isArray(value3)) return capabilities;
@@ -30669,11 +30761,11 @@ function parseCapabilities(value3) {
 __name(parseCapabilities, "parseCapabilities");
 function parseNumCtx(parameters) {
   if (isRecord2(parameters)) {
-    return positiveNumber2(parameters.num_ctx);
+    return positiveNumber3(parameters.num_ctx);
   }
   if (typeof parameters !== "string") return void 0;
   const match8 = parameters.match(/(?:^|\n)\s*"?num_ctx"?\s*[:=]?\s*(\d+)\b/i);
-  return match8 ? positiveNumber2(Number(match8[1])) : void 0;
+  return match8 ? positiveNumber3(Number(match8[1])) : void 0;
 }
 __name(parseNumCtx, "parseNumCtx");
 function resolveContextLength2(show) {
@@ -30685,20 +30777,20 @@ function resolveContextLength2(show) {
     const family4 = isRecord2(show.details) && typeof show.details.family === "string" ? show.details.family : void 0;
     for (const name of [architecture, family4]) {
       if (!name) continue;
-      const value3 = positiveNumber2(modelInfo[`${name}.context_length`]);
+      const value3 = positiveNumber3(modelInfo[`${name}.context_length`]);
       if (value3) return value3;
     }
     let fallback;
     for (const [key6, value3] of Object.entries(modelInfo)) {
       if (!key6.endsWith(".context_length")) continue;
-      const candidate = positiveNumber2(value3);
+      const candidate = positiveNumber3(value3);
       if (candidate && (fallback === void 0 || candidate > fallback)) {
         fallback = candidate;
       }
     }
     if (fallback) return fallback;
   }
-  return positiveNumber2(show.context_length);
+  return positiveNumber3(show.context_length);
 }
 __name(resolveContextLength2, "resolveContextLength");
 function parseShow(value3) {
@@ -30789,11 +30881,11 @@ __name(createOllamaEnricher, "createOllamaEnricher");
 
 // src/utils/model-info/gproxy.ts
 var DEFAULT_GPROXY_TIMEOUT_MS = 5e3;
-var SUPPORTED_MODALITIES2 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-function record3(value3) {
+var SUPPORTED_MODALITIES3 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
+function record4(value3) {
   return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
 }
-__name(record3, "record");
+__name(record4, "record");
 function safeInteger(value3) {
   return typeof value3 === "number" && Number.isSafeInteger(value3) && value3 > 0 ? value3 : void 0;
 }
@@ -30818,17 +30910,17 @@ function supportsTools(value3) {
   return isValidList ? false : void 0;
 }
 __name(supportsTools, "supportsTools");
-function modalities2(value3) {
+function modalities3(value3) {
   if (!Array.isArray(value3)) return void 0;
-  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES2.has(item)))];
+  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES3.has(item)))];
   return result3.length > 0 ? result3 : void 0;
 }
-__name(modalities2, "modalities");
+__name(modalities3, "modalities");
 function reasoningVariants3(value3) {
   if (!Array.isArray(value3)) return void 0;
   const entries3 = [];
   for (const level of value3) {
-    const effort = typeof level === "string" ? level : record3(level)?.effort;
+    const effort = typeof level === "string" ? level : record4(level)?.effort;
     if (typeof effort !== "string") continue;
     const normalized = effort.trim();
     if (normalized.length === 0) continue;
@@ -30845,16 +30937,16 @@ function stringField(model, name) {
 __name(stringField, "stringField");
 function indexCatalog(payload, known) {
   const catalog = /* @__PURE__ */ new Map();
-  const recordValue = record3(payload);
+  const recordValue = record4(payload);
   if (!recordValue) return catalog;
   for (const entry of Array.isArray(recordValue.models) ? recordValue.models : []) {
-    const model = record3(entry);
+    const model = record4(entry);
     if (!model) continue;
     const slug = stringField(model, "slug");
     if (slug && known.has(slug)) catalog.set(slug, model);
   }
   for (const entry of Array.isArray(recordValue.data) ? recordValue.data : []) {
-    const model = record3(entry);
+    const model = record4(entry);
     if (!model) continue;
     const id2 = stringField(model, "id");
     if (id2 && known.has(id2)) catalog.set(id2, model);
@@ -30865,7 +30957,7 @@ __name(indexCatalog, "indexCatalog");
 function resolveReasoning(model, catalogModel) {
   const inlineVariants = reasoningVariants3(model.reasoning_levels) ?? reasoningVariants3(model.supported_reasoning_levels);
   const variants = inlineVariants ?? reasoningVariants3(catalogModel?.reasoning_levels) ?? reasoningVariants3(catalogModel?.supported_reasoning_levels);
-  const inlineReasoning = Object.keys(inlineVariants ?? {}).length > 0 || model.supports_reasoning === true || record3(model.capabilities)?.reasoning === true;
+  const inlineReasoning = Object.keys(inlineVariants ?? {}).length > 0 || model.supports_reasoning === true || record4(model.capabilities)?.reasoning === true;
   const thinkingSupported = typeof model.thinking_supported === "boolean" ? model.thinking_supported : inlineReasoning ? true : catalogModel?.thinking_supported;
   if (thinkingSupported === false) return { reasoning: false };
   const supported = thinkingSupported === true || Object.keys(variants ?? {}).length > 0;
@@ -30879,8 +30971,8 @@ function mapModelMetadata(model, catalogModel) {
   const output = safeInteger(model.max_output_tokens) ?? safeInteger(catalogModel?.max_output_tokens);
   const input = safeInteger(model.max_input_tokens) ?? safeInteger(catalogModel?.max_input_tokens);
   const limit = createModelLimits(context3, output, input);
-  const inputModalities = modalities2(model.input_modalities) ?? modalities2(catalogModel?.input_modalities);
-  const outputModalities = modalities2(model.output_modalities) ?? modalities2(catalogModel?.output_modalities);
+  const inputModalities = modalities3(model.input_modalities) ?? modalities3(catalogModel?.input_modalities);
+  const outputModalities = modalities3(model.output_modalities) ?? modalities3(catalogModel?.output_modalities);
   const modalitiesResult = inputModalities || outputModalities ? {
     ...inputModalities ? { input: inputModalities } : {},
     ...outputModalities ? { output: outputModalities } : {}
@@ -30950,28 +31042,112 @@ function createGproxyEnricher(options2) {
 }
 __name(createGproxyEnricher, "createGproxyEnricher");
 
-// src/utils/model-info/localai.ts
-var SUPPORTED_MODALITIES3 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
-function record4(value3) {
+// src/utils/model-info/kodikrouter.ts
+var SUPPORTED_MODALITIES4 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
+var SUPPORTED_REASONING_EFFORTS2 = /* @__PURE__ */ new Set(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
+var REASONING_PARAMETERS2 = /* @__PURE__ */ new Set(["reasoning", "reasoning_effort", "include_reasoning"]);
+function record5(value3) {
   return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
 }
-__name(record4, "record");
+__name(record5, "record");
+function positiveNumber4(value3) {
+  return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0 ? value3 : void 0;
+}
+__name(positiveNumber4, "positiveNumber");
+function nonNegativeNumber2(value3) {
+  return typeof value3 === "number" && Number.isFinite(value3) && value3 >= 0 ? value3 : void 0;
+}
+__name(nonNegativeNumber2, "nonNegativeNumber");
+function stringList2(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const items = value3.filter((item) => typeof item === "string");
+  return items.length > 0 ? items : void 0;
+}
+__name(stringList2, "stringList");
+function modalities4(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES4.has(item)))];
+  return result3.length > 0 ? result3 : void 0;
+}
+__name(modalities4, "modalities");
+function reasoningVariants4(value3) {
+  const efforts = stringList2(record5(value3)?.supported_efforts);
+  if (!efforts) return void 0;
+  const variants = {};
+  for (const effort of efforts) {
+    const normalized = effort.trim().toLowerCase();
+    if (SUPPORTED_REASONING_EFFORTS2.has(normalized)) {
+      variants[normalized] = { reasoningEffort: normalized };
+    }
+  }
+  return Object.keys(variants).length > 0 ? variants : void 0;
+}
+__name(reasoningVariants4, "reasoningVariants");
+function createKodikrouterEnricher(_data) {
+  return {
+    enrich(model, context3) {
+      const surfaces = stringList2(model.api_surfaces);
+      if (context3.filterNonChat && surfaces && !surfaces.includes("chat")) {
+        return { skip: true };
+      }
+      const result3 = {};
+      const limits = createModelLimits(positiveNumber4(model.context_window), positiveNumber4(model.max_completion_tokens));
+      if (limits) result3.limit = limits;
+      const input = nonNegativeNumber2(model.input_price_per_1m);
+      const output = nonNegativeNumber2(model.output_price_per_1m);
+      if (input !== void 0 && output !== void 0) {
+        result3.cost = { input, output };
+      }
+      const architecture = record5(model.architecture);
+      const inputModalities = modalities4(architecture?.input_modalities);
+      const outputModalities = modalities4(architecture?.output_modalities);
+      if (inputModalities || outputModalities) {
+        result3.modalities = {
+          ...inputModalities ? { input: inputModalities } : {},
+          ...outputModalities ? { output: outputModalities } : {}
+        };
+      }
+      const supportedParameters = stringList2(model.supported_parameters) ?? [];
+      if (supportedParameters.includes("tools") || supportedParameters.includes("tool_choice")) {
+        result3.toolCall = true;
+      }
+      if (supportedParameters.length > 0) {
+        result3.temperature = supportedParameters.includes("temperature");
+      }
+      const reasoning = record5(model.reasoning);
+      const variants = reasoningVariants4(reasoning);
+      if (variants) result3.variants = variants;
+      if (reasoning?.mandatory === true || reasoning?.default_enabled === true || variants || supportedParameters.some((parameter) => REASONING_PARAMETERS2.has(parameter))) {
+        result3.reasoning = true;
+      }
+      return result3;
+    }
+  };
+}
+__name(createKodikrouterEnricher, "createKodikrouterEnricher");
+
+// src/utils/model-info/localai.ts
+var SUPPORTED_MODALITIES5 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
+function record6(value3) {
+  return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
+}
+__name(record6, "record");
 function positive(value3) {
   return typeof value3 === "number" && Number.isFinite(value3) && value3 > 0 ? value3 : void 0;
 }
 __name(positive, "positive");
-function modalities3(value3) {
+function modalities5(value3) {
   if (!Array.isArray(value3)) return void 0;
-  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES3.has(item)))];
+  const result3 = [...new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()).map((item) => item === "speech" ? "audio" : item).filter((item) => SUPPORTED_MODALITIES5.has(item)))];
   return result3.length > 0 ? result3 : void 0;
 }
-__name(modalities3, "modalities");
+__name(modalities5, "modalities");
 function flags(value3) {
   if (Array.isArray(value3)) {
     const names = new Set(value3.filter((item) => typeof item === "string").map((item) => item.trim().toLowerCase()));
     return { chat: names.has("chat"), vision: names.has("vision") };
   }
-  const source = record4(value3);
+  const source = record6(value3);
   if (!source) return {};
   return {
     ...typeof source.chat === "boolean" ? { chat: source.chat } : {},
@@ -30980,11 +31156,11 @@ function flags(value3) {
 }
 __name(flags, "flags");
 function buildIndex(data) {
-  const source = record4(data);
+  const source = record6(data);
   const entries3 = Array.isArray(source?.data) ? source.data : Array.isArray(data) ? data : [];
   const result3 = /* @__PURE__ */ new Map();
   for (const entry of entries3) {
-    const value3 = record4(entry);
+    const value3 = record6(entry);
     if (!value3 || typeof value3.id !== "string" || value3.id.length === 0) continue;
     result3.set(value3.id, value3);
   }
@@ -31000,8 +31176,8 @@ function createLocalAIEnricher(data) {
       const modelFlags = flags(entry.capabilities);
       if (context3.filterNonChat && modelFlags.chat === false) return { skip: true };
       const limit = createModelLimits(positive(entry.context_size));
-      const input = modalities3(entry.input_modalities) ?? (modelFlags.vision === true ? ["text", "image"] : void 0);
-      const output = modalities3(entry.output_modalities);
+      const input = modalities5(entry.input_modalities) ?? (modelFlags.vision === true ? ["text", "image"] : void 0);
+      const output = modalities5(entry.output_modalities);
       return {
         ...limit ? { limit } : {},
         ...input || output ? {
@@ -31057,6 +31233,8 @@ var MODEL_ENRICHERS = {
   ["litellm-inline" /* LiteLLMInline */]: (data) => createLiteLLMInlineEnricher(data),
   ["aiproxy" /* AIProxy */]: (data) => createAIProxyEnricher(data),
   ["openrouter" /* OpenRouter */]: (data) => createOpenRouterEnricher(data),
+  ["kodikrouter" /* Kodikrouter */]: (data) => createKodikrouterEnricher(data),
+  ["routerai" /* RouterAI */]: (data) => createRouterAIEnricher(data),
   ["localai" /* LocalAI */]: (data) => createLocalAIEnricher(data)
 };
 var DEFERRED_MODEL_ENRICHERS = {
@@ -31104,7 +31282,7 @@ async function resolveModelInfoEnricher(context3, options2) {
     });
     return enricher;
   }
-  if (format10 === "bifrost" /* Bifrost */ || format10 === "vllm" /* VLLM */ || format10 === "llama-swap" /* LlamaSwap */ || format10 === "omniroute" /* OmniRoute */ || format10 === "openrouter" /* OpenRouter */) {
+  if (format10 === "bifrost" /* Bifrost */ || format10 === "vllm" /* VLLM */ || format10 === "llama-swap" /* LlamaSwap */ || format10 === "omniroute" /* OmniRoute */ || format10 === "openrouter" /* OpenRouter */ || format10 === "kodikrouter" /* Kodikrouter */ || format10 === "routerai" /* RouterAI */) {
     return createModelEnricher(format10, null);
   }
   const deferred = createDeferredModelEnricher(format10, {
@@ -31170,12 +31348,12 @@ function createCachedModelEnricher(models) {
       const cached3 = models[model.id];
       if (!cached3) return {};
       const limit = cached3.limit;
-      const modalities4 = cached3.modalities;
+      const modalities6 = cached3.modalities;
       const capabilities = cached3.capabilities;
       return {
         ...capabilities && typeof capabilities === "object" ? { capabilities } : {},
         ...limit && typeof limit === "object" && typeof limit.context === "number" && typeof limit.output === "number" ? { limit } : {},
-        ...modalities4 && typeof modalities4 === "object" ? { modalities: modalities4 } : {},
+        ...modalities6 && typeof modalities6 === "object" ? { modalities: modalities6 } : {},
         ...typeof cached3.reasoning === "boolean" ? { reasoning: cached3.reasoning } : {},
         ...typeof cached3.attachment === "boolean" ? { attachment: cached3.attachment } : {},
         ...typeof cached3.tool_call === "boolean" ? { toolCall: cached3.tool_call } : {},
@@ -31607,6 +31785,8 @@ Supported plugin options under provider.<id>.options.modelsDiscovery:
 - modelInfoFormat="llama-swap": read llama-swap's inline /v1/models context, modalities, and function-calling metadata without another request
 - modelInfoFormat="omniroute": read OmniRoute's documented inline /v1/models limits, modalities, and capabilities without another request
 - modelInfoFormat="openrouter": read OpenRouter's inline /v1/models limits, modalities, pricing, capabilities, and reasoning metadata without another request
+- modelInfoFormat="kodikrouter": read kodikrouter's inline /v1/models context_window, max_completion_tokens, per-million prices, modalities, and reasoning efforts without another request
+- modelInfoFormat="routerai": read routerai's inline /v1/models context_length, per-token pricing, modalities, and reasoning flags without another request
 - modelInfoFormat="ollama": discover through the normal /v1/models endpoint, then read per-model context length and capabilities from Ollama's native POST /api/show endpoint
 - modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision capability flags from LocalAI's /v1/models/capabilities listing in a single request
 - filterNonChat: when LiteLLM model info is available, skip non-chat models by default
@@ -31637,6 +31817,8 @@ Recommended defaults:
 - use modelInfoFormat="llama-swap" only for llama-swap /v1/models responses; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="omniroute" only for OmniRoute's documented /v1/models response; it is an explicit inline-metadata format and does not make another request
 - use modelInfoFormat="openrouter" only for OpenRouter's /v1/models response; it is an explicit inline-metadata format and does not make another request
+- use modelInfoFormat="kodikrouter" only for kodikrouter /v1/models responses; it filters models without a "chat" api_surfaces entry when filterNonChat is on
+- use modelInfoFormat="routerai" only for routerai /v1/models responses; it publishes no output-token limit, so limit.output stays at the plugin default, and it filters models without "text" in architecture.output_modalities when filterNonChat is on
 - use modelInfoFormat="ollama" for Ollama providers that expose the native /api/show endpoint; it makes one POST per discovered model, keeps going when individual models fail, and does not require modelInfoEndpoint unless Ollama is behind a non-standard path or proxy
 - use modelInfoFormat="localai" for LocalAI providers; it reads the whole /v1/models/capabilities listing in one request and does not require modelInfoEndpoint unless LocalAI is behind a non-standard path or proxy
 - configure caching only when the user requests it; it is disabled by default
@@ -32857,8 +33039,8 @@ function providerList(value3) {
   const entries3 = Array.isArray(value3) ? value3 : value3 && typeof value3 === "object" && Array.isArray(value3.data) ? value3.data : [];
   return entries3.flatMap((entry) => {
     if (!entry || typeof entry !== "object") return [];
-    const record5 = entry;
-    const provider = record5.provider && typeof record5.provider === "object" ? record5.provider : entry;
+    const record7 = entry;
+    const provider = record7.provider && typeof record7.provider === "object" ? record7.provider : entry;
     return [provider];
   });
 }

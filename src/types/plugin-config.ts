@@ -41,6 +41,7 @@ export enum ModelInfoFormat {
   OpenRouter = 'openrouter',
   Ollama = 'ollama',
   Gproxy = 'gproxy',
+  Kodikrouter = 'kodikrouter',
   LocalAI = 'localai',
   LiteLLMInline = 'litellm-inline',
 }

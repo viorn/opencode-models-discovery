@@ -9,6 +9,7 @@ import { createAIProxyEnricher } from './aiproxy'
 import { createOpenRouterEnricher } from './openrouter'
 import { createOllamaEnricher } from './ollama'
 import { createGproxyEnricher } from './gproxy'
+import { createKodikrouterEnricher } from './kodikrouter'
 import { createLocalAIEnricher } from './localai'
 import { createLiteLLMInlineEnricher } from './litellm-inline'
 import { ModelInfoFormat } from '../../types/plugin-config'
@@ -28,6 +29,7 @@ const MODEL_ENRICHERS: Partial<Record<ModelInfoFormat, ModelEnricherFactory>> = 
   [ModelInfoFormat.LiteLLMInline]: (data) => createLiteLLMInlineEnricher(data),
   [ModelInfoFormat.AIProxy]: (data) => createAIProxyEnricher(data),
   [ModelInfoFormat.OpenRouter]: (data) => createOpenRouterEnricher(data),
+  [ModelInfoFormat.Kodikrouter]: (data) => createKodikrouterEnricher(data),
   [ModelInfoFormat.LocalAI]: (data) => createLocalAIEnricher(data),
 }
 

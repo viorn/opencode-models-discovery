@@ -109,7 +109,17 @@ export function createLocalAIEnricher(data: unknown): ModelEnricher {
               },
             }
           : {}),
-        ...(modelFlags.thinking === true ? { reasoning: true } : {}),
+        ...(modelFlags.thinking === true
+          ? {
+              reasoning: true,
+              // LocalAI's only reasoning control is on/off: `reasoning_effort:
+              // "none"` (the sole variant) turns thinking off, the no-variant
+              // default keeps it on. No effort levels are published, and it
+              // streams thinking in the `reasoning` message field.
+              variants: { none: { reasoningEffort: 'none' } },
+              compatibility: { reasoningField: 'reasoning' },
+            }
+          : {}),
       }
     },
   }

@@ -75,7 +75,7 @@ describe('native LocalAI enricher', () => {
     expect(enrich([{ id: 'other', context_size: 8192 }], 'test-model')).toEqual({})
   })
 
-  it('marks a model with the thinking capability as reasoning-capable', () => {
+  it('marks a model with the thinking capability as reasoning-capable with an off variant', () => {
     const result = enrich([{
       id: 'ornith-1.5-35b-a3b-q4',
       capabilities: ['chat', 'vision', 'thinking'],
@@ -85,6 +85,11 @@ describe('native LocalAI enricher', () => {
     }], 'ornith-1.5-35b-a3b-q4')
 
     expect(result.reasoning).toBe(true)
+    // LocalAI's only reasoning control is on/off, so the sole variant turns
+    // thinking off; the no-variant default keeps it on.
+    expect(result.variants).toEqual({ none: { reasoningEffort: 'none' } })
+    // LocalAI streams thinking in the `reasoning` message field.
+    expect(result.compatibility).toEqual({ reasoningField: 'reasoning' })
   })
 
   it('accepts the /api/models/capabilities FLAG_ names', () => {
@@ -104,6 +109,7 @@ describe('native LocalAI enricher', () => {
     const chat = enrich(entries, 'chat-model', true)
     expect(chat.skip).toBeUndefined()
     expect(chat.reasoning).toBe(true)
+    expect(chat.variants).toEqual({ none: { reasoningEffort: 'none' } })
     expect(chat.limit).toEqual({ context: 98304, output: 32000 })
     expect(enrich(entries, 'speech-model', true).skip).toBe(true)
     expect(enrich(entries, 'speech-model', false).skip).toBeUndefined()

@@ -136,4 +136,23 @@ describe("V2 model-mapper", () => {
       { id: "high", settings: { reasoningEffort: "high" } },
     ])
   })
+
+  it("keeps enricher-provided compatibility and variants instead of generic defaults", () => {
+    const options = parseProviderDiscoveryOptions({ enabled: true, smartModelName: true, modelInfoFormat: ModelInfoFormat.LocalAI })!
+    const caps = { data: [{
+      id: "ornith-1.5-35b-a3b-q4",
+      capabilities: ["chat", "vision", "thinking"],
+      input_modalities: ["text", "image"],
+      output_modalities: ["text"],
+      context_size: 98304,
+    }] }
+    const enricher = createModelEnricher(ModelInfoFormat.LocalAI, caps, { filterNonChat: true })
+    const mapped = mapToDiscoveredV2Model(discover({ id: "ornith-1.5-35b-a3b-q4" }, true, enricher), options)
+
+    expect(mapped.reasoning).toBe(true)
+    expect(mapped.compatibility).toEqual({ reasoningField: "reasoning" })
+    // LocalAI publishes no effort levels, so the on/off variant must survive
+    // instead of a generic low/medium/high list with reasoning_content.
+    expect(mapped.variants).toEqual([{ id: "none", settings: { reasoningEffort: "none" } }])
+  })
 })

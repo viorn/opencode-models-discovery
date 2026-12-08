@@ -146,13 +146,15 @@ export function mapToDiscoveredV2Model(
     name,
     capabilities,
     limit,
+    ...(resultDraft.compatibility ? { compatibility: resultDraft.compatibility } : {}),
   }
 
   if (hasReasoning(resultDraft)) {
     mapped.reasoning = true
-    mapped.compatibility = {
-      ...mapped.compatibility,
-      reasoningField: 'reasoning_content',
+    // An enricher that knows its provider's field (LocalAI emits `reasoning`)
+    // wins; `reasoning_content` is the OpenAI-compatible default.
+    if (mapped.compatibility?.reasoningField === undefined) {
+      mapped.compatibility = { ...mapped.compatibility, reasoningField: 'reasoning_content' }
     }
   }
 

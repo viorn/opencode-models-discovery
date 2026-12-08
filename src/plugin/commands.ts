@@ -130,7 +130,7 @@ Supported plugin options under provider.<id>.options.modelsDiscovery:
 - modelInfoFormat="kodikrouter": read kodikrouter's inline /v1/models context_window, max_completion_tokens, per-million prices, modalities, and reasoning efforts without another request
 - modelInfoFormat="routerai": read routerai's inline /v1/models context_length, per-token pricing, modalities, and reasoning flags without another request
 - modelInfoFormat="ollama": discover through the normal /v1/models endpoint, then read per-model context length and capabilities from Ollama's native POST /api/show endpoint
-- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision/thinking capability flags from LocalAI's /v1/models/capabilities listing in a single request; thinking sets reasoning and models LocalAI reports as disabled are skipped
+- modelInfoFormat="localai": discover through the normal /v1/models endpoint, then read context_size, declared modalities, and chat/vision/thinking capability flags from LocalAI's /v1/models/capabilities listing in a single request; thinking sets reasoning with an on/off "none" variant and reads the "reasoning" reasoning field, and models LocalAI reports as disabled are skipped
 - filterNonChat: when LiteLLM model info is available, skip non-chat models by default
 - cache.enabled: opt in to a provider-scoped persisted discovery cache of filtered and enriched model configurations; defaults to false
 - cache.ttlSeconds: non-negative finite cache lifetime in seconds; defaults to 86400

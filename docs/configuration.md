@@ -374,7 +374,7 @@ The plugin currently supports fifteen model info formats:
 | `"kodikrouter"` | Fields in kodikrouter's `/v1/models` response | No | Reads inline `context_window`, `max_completion_tokens`, per-million prices, modalities, capabilities, and reasoning efforts; filters models whose `api_surfaces` lacks `chat` when `filterNonChat` is on |
 | `"routerai"` | Fields in routerai's `/v1/models` response | No | Reads inline `context_length`, per-token pricing, modalities, capabilities, and reasoning flags; publishes no output-token limit, so `limit.output` stays at the plugin default; filters models whose `output_modalities` lacks `text` when `filterNonChat` is on |
 | `"ollama"` | Ollama's `/api/show` per-model endpoint | No | Uses `/api/show` by default; makes one POST per discovered model id; set `modelInfoEndpoint` for another path or a proxy URL |
-| `"localai"` | LocalAI's `/v1/models/capabilities` listing | No | Uses `/v1/models/capabilities` by default; reads `context_size`, declared modalities, and the `chat`/`vision`/`thinking` capability flags (`thinking` sets `reasoning`), skips models LocalAI reports as `disabled`, and accepts the `FLAG_*` names from `/api/models/capabilities`; set `modelInfoEndpoint` for another path |
+| `"localai"` | LocalAI's `/v1/models/capabilities` listing | No | Uses `/v1/models/capabilities` by default; reads `context_size`, declared modalities, and the `chat`/`vision`/`thinking` capability flags (`thinking` adds an on/off `none` reasoning variant and reads reasoning from the `reasoning` field), skips models LocalAI reports as `disabled`, and accepts the `FLAG_*` names from `/api/models/capabilities`; set `modelInfoEndpoint` for another path |
 
 > **Configuration syntax**: All examples below use the primary **OpenCode v2** configuration shape (`providers.<id>.settings.modelsDiscovery`). The discovery options (`enabled`, `modelInfoFormat`, `models`, `smartModelName`, etc.) are identical between versions; for legacy OpenCode v1, place the same options under `provider.<id>.options.modelsDiscovery` (with `plugin: ["opencode-models-discovery"]` and `npm: "@ai-sdk/openai-compatible"`).
 
@@ -723,7 +723,7 @@ Capabilities are mapped as follows: `vision` or `images` adds image input, `audi
 
 ### LocalAI Model Info
 
-Use `modelInfoFormat: "localai"` for LocalAI providers. LocalAI's [OI]-compatible `/v1/models` response only contains ids, but its `/v1/models/capabilities` endpoint lists the real limits, modalities, and capability flags for every loaded model, so the plugin makes a single request for the whole catalog instead of one per model. A model flagged `thinking` is marked as reasoning-capable, and a model LocalAI reports as `disabled` is left out of the inventory because it answers 403 and cannot be loaded.
+Use `modelInfoFormat: "localai"` for LocalAI providers. LocalAI's [OI]-compatible `/v1/models` response only contains ids, but its `/v1/models/capabilities` endpoint lists the real limits, modalities, and capability flags for every loaded model, so the plugin makes a single request for the whole catalog instead of one per model. A model flagged `thinking` is marked as reasoning-capable and gets a single `none` reasoning variant (`reasoning_effort: "none"`) that turns thinking off while the default keeps it on, and a model LocalAI reports as `disabled` is left out of the inventory because it answers 403 and cannot be loaded.
 
 ```jsonc
 {

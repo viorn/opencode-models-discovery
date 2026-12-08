@@ -356,7 +356,7 @@ Community provider examples live in [`docs/config_example/`](config_example/).
 
 The generic OpenAI-compatible `/v1/models` endpoint only guarantees a small model list shape. Extra metadata such as context limits, tool calling, reasoning, image input, or structured output is provider-specific, so metadata enrichment is opt-in.
 
-The plugin currently supports thirteen model info formats:
+The plugin currently supports fifteen model info formats:
 
 | Format | Source | Requires `modelInfoEndpoint` | Notes |
 |--------|--------|------------------------------|-------|
@@ -371,6 +371,8 @@ The plugin currently supports thirteen model info formats:
 | `"llama-swap"` | Fields in llama-swap's `/v1/models` response | No | Reads inline context, modalities, and function-calling metadata when present |
 | `"omniroute"` | Fields in OmniRoute's `/v1/models` response | No | Reads inline limits (`context_length`, falling back to the `max_input_tokens` window), modalities, and capabilities when present; skips non-`chat` `mode` entries when `filterNonChat` is enabled |
 | `"openrouter"` | Fields in OpenRouter's `/v1/models` response | No | Reads OpenRouter inline limits, modalities, pricing, capabilities, and reasoning metadata when present |
+| `"kodikrouter"` | Fields in kodikrouter's `/v1/models` response | No | Reads inline `context_window`, `max_completion_tokens`, per-million prices, modalities, capabilities, and reasoning efforts; filters models whose `api_surfaces` lacks `chat` when `filterNonChat` is on |
+| `"routerai"` | Fields in routerai's `/v1/models` response | No | Reads inline `context_length`, per-token pricing, modalities, capabilities, and reasoning flags; publishes no output-token limit, so `limit.output` stays at the plugin default |
 | `"ollama"` | Ollama's `/api/show` per-model endpoint | No | Uses `/api/show` by default; makes one POST per discovered model id; set `modelInfoEndpoint` for another path or a proxy URL |
 | `"localai"` | LocalAI's `/v1/models/capabilities` listing | No | Uses `/v1/models/capabilities` by default; reads `context_size`, declared modalities, and the `chat`/`vision` capability flags; set `modelInfoEndpoint` for another path |
 

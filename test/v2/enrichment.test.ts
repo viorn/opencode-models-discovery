@@ -536,4 +536,95 @@ describe("V2 provider discovery with metadata enrichment", () => {
       modelsDevTestUtils.resetCache()
     }
   })
+  it("enriches kodikrouter models inline without a second request", async () => {
+    const options = new Map([
+      ["local", parseProviderDiscoveryOptions({
+        enabled: true,
+        smartModelName: true,
+        modelInfoFormat: ModelInfoFormat.Kodikrouter,
+      })!],
+    ])
+
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        object: "list",
+        data: [{
+          id: "deepseek/deepseek-v4.1-flash-1017:tee",
+          context_window: 1_048_576,
+          max_completion_tokens: 943_718,
+          input_price_per_1m: 0.3,
+          output_price_per_1m: 1.2,
+          api_surfaces: ["chat"],
+          supported_parameters: ["tools", "reasoning"],
+          reasoning: { mandatory: false, default_enabled: true, supported_efforts: ["high", "low"] },
+        }, {
+          id: "recraft/recraft-v4",
+          context_window: 8_000,
+          api_surfaces: ["images"],
+        }],
+      }),
+    }) as Response)
+
+    const inventory = await discoverInventory([{
+      id: "local",
+      package: "@opencode/ai/providers/openai-compatible",
+      settings: { baseURL: "http://127.0.0.1:1234/v1" },
+    }], options, fetcher as unknown as typeof fetch)
+
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledWith("http://127.0.0.1:1234/v1/models", expect.anything())
+
+    const model = inventory.get("local")?.get("deepseek/deepseek-v4.1-flash-1017:tee")
+    expect(model?.limit.context).toBe(1_048_576)
+    expect(model?.limit.output).toBe(943_718)
+    expect(model?.cost).toEqual([{ input: 0.3, output: 1.2, cache: { read: 0, write: 0 } }])
+    expect(model?.reasoning).toBe(true)
+    expect(model?.capabilities.tools).toBe(true)
+    expect(inventory.get("local")?.has("recraft/recraft-v4")).toBe(false)
+  })
+
+  it("enriches routerai models inline and keeps non-text models when filtering is off", async () => {
+    const options = new Map([
+      ["local", parseProviderDiscoveryOptions({
+        enabled: true,
+        smartModelName: true,
+        modelInfoFormat: ModelInfoFormat.RouterAI,
+        filterNonChat: false,
+      })!],
+    ])
+
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        data: [{
+          id: "deepseek/deepseek-v4.1-flash",
+          name: "DeepSeek: DeepSeek V4.1 Flash",
+          context_length: 1_048_576,
+          architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+          pricing: { prompt: 1.666669004e-05, completion: 5.000007012e-05 },
+          pricing_units: { prompt: "token", completion: "token" },
+          supported_parameters: ["reasoning", "tools"],
+        }, {
+          id: "qwen/qwen-audio-3.1-tts-plus",
+          architecture: { output_modalities: ["speech"] },
+        }],
+      }),
+    }) as Response)
+
+    const inventory = await discoverInventory([{
+      id: "local",
+      package: "@opencode/ai/providers/openai-compatible",
+      settings: { baseURL: "http://127.0.0.1:1234/v1" },
+    }], options, fetcher as unknown as typeof fetch)
+
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    const model = inventory.get("local")?.get("deepseek/deepseek-v4.1-flash")
+    expect(model?.name).toBe("DeepSeek: DeepSeek V4.1 Flash")
+    expect(model?.limit.context).toBe(1_048_576)
+    expect(model?.cost).toEqual([{ input: 16.66669004, output: 50.00007012, cache: { read: 0, write: 0 } }])
+    expect(model?.reasoning).toBe(true)
+    expect(inventory.get("local")?.has("qwen/qwen-audio-3.1-tts-plus")).toBe(true)
+  })
 })

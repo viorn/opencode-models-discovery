@@ -70,7 +70,9 @@ export async function resolveModelInfoEnricher(
     format === ModelInfoFormat.VLLM ||
     format === ModelInfoFormat.LlamaSwap ||
     format === ModelInfoFormat.OmniRoute ||
-    format === ModelInfoFormat.OpenRouter
+    format === ModelInfoFormat.OpenRouter ||
+    format === ModelInfoFormat.Kodikrouter ||
+    format === ModelInfoFormat.RouterAI
   ) {
     return createModelEnricher(format, null)
   }

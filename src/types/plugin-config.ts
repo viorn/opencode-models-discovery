@@ -39,6 +39,7 @@ export enum ModelInfoFormat {
   LlamaSwap = 'llama-swap',
   OmniRoute = 'omniroute',
   OpenRouter = 'openrouter',
+  RouterAI = 'routerai',
   Ollama = 'ollama',
   Gproxy = 'gproxy',
   Kodikrouter = 'kodikrouter',

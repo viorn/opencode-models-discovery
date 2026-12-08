@@ -7,6 +7,7 @@ import { createOmniRouteEnricher } from './omniroute'
 import { createVLLMEnricher } from './vllm'
 import { createAIProxyEnricher } from './aiproxy'
 import { createOpenRouterEnricher } from './openrouter'
+import { createRouterAIEnricher } from './routerai'
 import { createOllamaEnricher } from './ollama'
 import { createGproxyEnricher } from './gproxy'
 import { createKodikrouterEnricher } from './kodikrouter'
@@ -30,6 +31,7 @@ const MODEL_ENRICHERS: Partial<Record<ModelInfoFormat, ModelEnricherFactory>> = 
   [ModelInfoFormat.AIProxy]: (data) => createAIProxyEnricher(data),
   [ModelInfoFormat.OpenRouter]: (data) => createOpenRouterEnricher(data),
   [ModelInfoFormat.Kodikrouter]: (data) => createKodikrouterEnricher(data),
+  [ModelInfoFormat.RouterAI]: (data) => createRouterAIEnricher(data),
   [ModelInfoFormat.LocalAI]: (data) => createLocalAIEnricher(data),
 }
 

@@ -29169,11 +29169,17 @@ function sameOptional(left, right) {
   return left === right;
 }
 __name(sameOptional, "sameOptional");
+function sameReasoningEfforts(left, right) {
+  if (left === right) return true;
+  if (!left || !right || left.length !== right.length) return false;
+  return left.every((effort, index2) => effort === right[index2]);
+}
+__name(sameReasoningEfforts, "sameReasoningEfforts");
 function parseDiscoveryCacheEntry(value3, identity2, ttlSeconds, now3 = Date.now(), options2) {
   if (!value3 || typeof value3 !== "object" || Array.isArray(value3)) return void 0;
   const entry = value3;
   if (entry.version !== 1 || !entry.identity || typeof entry.fetchedAt !== "string") return void 0;
-  if (entry.identity.providerID !== identity2.providerID || entry.identity.baseURL !== identity2.baseURL || entry.identity.endpoint !== identity2.endpoint || !sameOptional(entry.identity.modelInfoFormat, identity2.modelInfoFormat) || !sameOptional(entry.identity.modelInfoEndpoint, identity2.modelInfoEndpoint) || !options2?.allowStale && !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now3) || !Array.isArray(entry.rawModels) || !entry.enrichments || typeof entry.enrichments !== "object" || Array.isArray(entry.enrichments)) {
+  if (entry.identity.providerID !== identity2.providerID || entry.identity.baseURL !== identity2.baseURL || entry.identity.endpoint !== identity2.endpoint || !sameOptional(entry.identity.modelInfoFormat, identity2.modelInfoFormat) || !sameOptional(entry.identity.modelInfoEndpoint, identity2.modelInfoEndpoint) || !sameReasoningEfforts(entry.identity.reasoningEfforts, identity2.reasoningEfforts) || !options2?.allowStale && !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now3) || !Array.isArray(entry.rawModels) || !entry.enrichments || typeof entry.enrichments !== "object" || Array.isArray(entry.enrichments)) {
     return void 0;
   }
   return entry;
@@ -29233,11 +29239,11 @@ function isPlainObject(value3) {
 }
 __name(isPlainObject, "isPlainObject");
 function hasSameIdentity(actual, expected) {
-  return actual.id === expected.id && actual.baseURL === expected.baseURL && actual.endpoint === expected.endpoint;
+  return actual.id === expected.id && actual.baseURL === expected.baseURL && actual.endpoint === expected.endpoint && sameReasoningEfforts(actual.reasoningEfforts, expected.reasoningEfforts);
 }
 __name(hasSameIdentity, "hasSameIdentity");
 function isIdentity(value3) {
-  return isPlainObject(value3) && typeof value3.id === "string" && typeof value3.baseURL === "string" && typeof value3.endpoint === "string";
+  return isPlainObject(value3) && typeof value3.id === "string" && typeof value3.baseURL === "string" && typeof value3.endpoint === "string" && (value3.reasoningEfforts === void 0 || Array.isArray(value3.reasoningEfforts) && value3.reasoningEfforts.every((effort) => typeof effort === "string"));
 }
 __name(isIdentity, "isIdentity");
 function isOverrides(value3) {
@@ -31128,6 +31134,19 @@ __name(createKodikrouterEnricher, "createKodikrouterEnricher");
 
 // src/utils/model-info/localai.ts
 var SUPPORTED_MODALITIES5 = /* @__PURE__ */ new Set(["text", "audio", "image", "video", "pdf"]);
+var DEFAULT_LOCALAI_REASONING_EFFORTS = ["low", "high", "xhigh"];
+function normalizeReasoningEfforts(value3) {
+  if (!Array.isArray(value3)) return void 0;
+  const result3 = [];
+  for (const item of value3) {
+    if (typeof item !== "string") continue;
+    const effort = item.trim();
+    if (effort.length === 0 || result3.includes(effort)) continue;
+    result3.push(effort);
+  }
+  return result3.length > 0 ? result3 : void 0;
+}
+__name(normalizeReasoningEfforts, "normalizeReasoningEfforts");
 function record6(value3) {
   return value3 && typeof value3 === "object" && !Array.isArray(value3) ? value3 : void 0;
 }
@@ -31177,8 +31196,9 @@ function buildIndex(data) {
   return result3;
 }
 __name(buildIndex, "buildIndex");
-function createLocalAIEnricher(data) {
+function createLocalAIEnricher(data, options2) {
   const index2 = buildIndex(data);
+  const reasoningEfforts = normalizeReasoningEfforts(options2?.reasoningEfforts) ?? DEFAULT_LOCALAI_REASONING_EFFORTS;
   return {
     enrich(model, context3) {
       const entry = index2.get(model.id);
@@ -31199,11 +31219,16 @@ function createLocalAIEnricher(data) {
         } : {},
         ...modelFlags.thinking === true ? {
           reasoning: true,
-          // LocalAI's only reasoning control is on/off: `reasoning_effort:
-          // "none"` (the sole variant) turns thinking off, the no-variant
-          // default keeps it on. No effort levels are published, and it
-          // streams thinking in the `reasoning` message field.
-          variants: { none: { reasoningEffort: "none" } },
+          // LocalAI validates `reasoning_effort` inside the model's Jinja
+          // template and rejects values the template does not accept
+          // (including `none` and `off` with HTTP 500). The verified levels
+          // are configurable, and the only way to turn thinking off is
+          // `chat_template_kwargs.enable_thinking: false`. LocalAI streams
+          // thinking in the `reasoning` message field.
+          variants: {
+            off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+            ...Object.fromEntries(reasoningEfforts.map((effort) => [effort, { reasoningEffort: effort }]))
+          },
           compatibility: { reasoningField: "reasoning" }
         } : {}
       };
@@ -31255,7 +31280,7 @@ var MODEL_ENRICHERS = {
   ["openrouter" /* OpenRouter */]: (data) => createOpenRouterEnricher(data),
   ["kodikrouter" /* Kodikrouter */]: (data) => createKodikrouterEnricher(data),
   ["routerai" /* RouterAI */]: (data) => createRouterAIEnricher(data),
-  ["localai" /* LocalAI */]: (data) => createLocalAIEnricher(data)
+  ["localai" /* LocalAI */]: (data, options2) => createLocalAIEnricher(data, options2)
 };
 var DEFERRED_MODEL_ENRICHERS = {
   ["ollama" /* Ollama */]: (context3) => createOllamaEnricher(context3),
@@ -31294,7 +31319,7 @@ async function resolveModelInfoEnricher(context3, options2) {
   if (format10 === "models.dev" /* ModelsDev */ || format10 === "aiproxy" /* AIProxy */) {
     const endpoint = options2.endpoint ?? DEFAULT_MODELS_DEV_URL;
     const data = await (context3.modelsDevData ?? fetchModelsDevData)(endpoint);
-    const enricher = createModelEnricher(format10, data, { filterNonChat });
+    const enricher = createModelEnricher(format10, data, { filterNonChat, reasoningEfforts: options2.reasoningEfforts });
     context3.logger?.info?.("Loaded models.dev data", {
       provider: context3.providerName,
       endpoint,
@@ -31332,7 +31357,7 @@ async function resolveModelInfoEnricher(context3, options2) {
       });
       if (res.ok) {
         const data = await res.json();
-        return createModelEnricher(format10, data, { filterNonChat });
+        return createModelEnricher(format10, data, { filterNonChat, reasoningEfforts: options2.reasoningEfforts });
       }
       context3.logger?.warn("Provider model info discovery failed", {
         provider: context3.providerName,
@@ -31522,6 +31547,7 @@ async function enhanceConfig(config, client, toastNotifier, pluginConfig, logger
       const modelInfoFormat = providerDiscoveryConfig.modelInfoFormat;
       const filterNonChat = providerDiscoveryConfig.filterNonChat !== false;
       const forceDiscoveryEnabled = providerDiscoveryConfig.enabled === true;
+      const reasoningEfforts = normalizeReasoningEfforts(providerDiscoveryConfig.reasoningEfforts);
       if (!forceDiscoveryEnabled && !canDiscoverModels(p)) {
         continue;
       }
@@ -31542,7 +31568,8 @@ async function enhanceConfig(config, client, toastNotifier, pluginConfig, logger
       const cacheIdentity = {
         id: providerName,
         baseURL,
-        endpoint: modelsEndpoint
+        endpoint: modelsEndpoint,
+        ...reasoningEfforts ? { reasoningEfforts } : {}
       };
       let persistedState;
       let usingPersistedModels = false;
@@ -31604,7 +31631,8 @@ async function enhanceConfig(config, client, toastNotifier, pluginConfig, logger
           format: modelInfoFormat,
           endpoint: providerDiscoveryConfig.modelInfoEndpoint,
           filterNonChat,
-          timeoutMs
+          timeoutMs,
+          reasoningEfforts
         });
       }
       if (reprocessPersistedModels) {
@@ -32293,7 +32321,8 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
         baseURL,
         endpoint,
         modelInfoFormat: config.modelInfoFormat,
-        modelInfoEndpoint: config.modelInfoEndpoint
+        modelInfoEndpoint: config.modelInfoEndpoint,
+        reasoningEfforts: config.reasoningEfforts
       }, ttlSeconds, { allowStale: cacheOnly });
     }
     if (cached3) {
@@ -32332,7 +32361,8 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
             format: config.modelInfoFormat,
             endpoint: config.modelInfoEndpoint,
             filterNonChat: config.filterNonChat,
-            timeoutMs: config.timeoutMs
+            timeoutMs: config.timeoutMs,
+            reasoningEfforts: config.reasoningEfforts
           })
         ]);
         if (!modelsResponse.ok) {
@@ -32423,7 +32453,8 @@ async function discoverInventory(providers, discovery, fetcher = fetch, storage,
           baseURL,
           endpoint,
           modelInfoFormat: config.modelInfoFormat,
-          modelInfoEndpoint: config.modelInfoEndpoint
+          modelInfoEndpoint: config.modelInfoEndpoint,
+          reasoningEfforts: config.reasoningEfforts
         }, rawModels.filter(
           (model) => !!model && typeof model === "object" && !Array.isArray(model) && typeof model.id === "string"
         ), enrichments));
@@ -32516,6 +32547,7 @@ function parseProviderDiscoveryOptions(raw) {
     modelInfoFormat,
     modelInfoEndpoint,
     filterNonChat,
+    reasoningEfforts: normalizeReasoningEfforts(value3.reasoningEfforts),
     pruneMissing: value3.pruneMissing === true,
     cache: cache2
   };

@@ -15,6 +15,7 @@ export interface ModelInfoResolutionOptions {
   readonly endpoint?: string
   readonly filterNonChat?: boolean
   readonly timeoutMs?: number
+  readonly reasoningEfforts?: readonly string[]
 }
 
 export interface ModelInfoResolverLogger {
@@ -56,7 +57,7 @@ export async function resolveModelInfoEnricher(
   if (format === ModelInfoFormat.ModelsDev || format === ModelInfoFormat.AIProxy) {
     const endpoint = options.endpoint ?? DEFAULT_MODELS_DEV_URL
     const data = await (context.modelsDevData ?? fetchModelsDevData)(endpoint)
-    const enricher = createModelEnricher(format, data, { filterNonChat })
+    const enricher = createModelEnricher(format, data, { filterNonChat, reasoningEfforts: options.reasoningEfforts })
     context.logger?.info?.('Loaded models.dev data', {
       provider: context.providerName,
       endpoint,
@@ -117,7 +118,7 @@ export async function resolveModelInfoEnricher(
       })
       if (res.ok) {
         const data = await res.json()
-        return createModelEnricher(format, data, { filterNonChat })
+        return createModelEnricher(format, data, { filterNonChat, reasoningEfforts: options.reasoningEfforts })
       }
       context.logger?.warn('Provider model info discovery failed', {
         provider: context.providerName,

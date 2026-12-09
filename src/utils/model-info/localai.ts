@@ -1,4 +1,4 @@
-import type { ModelEnricher } from '../../core/model-enrichment'
+import type { ModelEnricher, ModelEnrichmentContext } from '../../core/model-enrichment'
 import { createModelLimits } from '../../core/model-types'
 
 const SUPPORTED_MODALITIES = new Set(['text', 'audio', 'image', 'video', 'pdf'])
@@ -105,7 +105,7 @@ function buildIndex(data: unknown): Map<string, Record<string, unknown>> {
 
 export function createLocalAIEnricher(
   data: unknown,
-  options?: { readonly reasoningEfforts?: readonly string[] },
+  options?: ModelEnrichmentContext,
 ): ModelEnricher {
   const index = buildIndex(data)
   const reasoningEfforts = normalizeReasoningEfforts(options?.reasoningEfforts) ?? DEFAULT_LOCALAI_REASONING_EFFORTS

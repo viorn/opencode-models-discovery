@@ -165,6 +165,36 @@ describe('shared enricher resolver', () => {
     })
   })
 
+  it('passes configured reasoning efforts to the LocalAI enricher', async () => {
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        object: 'list',
+        data: [{
+          id: 'ornith-1.5-35b-a3b-q4',
+          capabilities: ['chat', 'vision', 'thinking'],
+          input_modalities: ['text', 'image'],
+          output_modalities: ['text'],
+          context_size: 98304,
+        }],
+      }),
+    })
+
+    const enricher = await resolveModelInfoEnricher(
+      { baseURL: 'http://127.0.0.1:8080/v1', fetcher },
+      { format: ModelInfoFormat.LocalAI, reasoningEfforts: ['medium'] },
+    )
+
+    expect(enricher).toBeDefined()
+    expect(enricher?.enrich({ id: 'ornith-1.5-35b-a3b-q4' }, { filterNonChat: true })).toMatchObject({
+      reasoning: true,
+      variants: {
+        off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+        medium: { reasoningEffort: 'medium' },
+      },
+    })
+  })
+
   it('returns undefined and warns on unsupported format', async () => {
     const warn = vi.fn()
     const enricher = await resolveModelInfoEnricher(

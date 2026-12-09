@@ -11,7 +11,7 @@ function enrich(
   filterNonChat = true,
   options?: { readonly reasoningEfforts?: readonly string[] },
 ) {
-  return createLocalAIEnricher(capabilities(entries), options).enrich({ id }, { filterNonChat })
+  return createLocalAIEnricher(capabilities(entries), { filterNonChat, ...options }).enrich({ id }, { filterNonChat })
 }
 
 const thinkingEntry = {

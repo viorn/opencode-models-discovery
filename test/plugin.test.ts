@@ -2669,6 +2669,50 @@ describe('ModelDiscovery Plugin', () => {
       })
     })
 
+    it('enriches LocalAI models with the configured reasoning efforts', async () => {
+      mockFetch.mockImplementation(async (url: string) => {
+        if (url.endsWith('/v1/models/capabilities')) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [{ id: 'local-model', context_size: 4096, capabilities: ['chat', 'thinking'] }],
+            }),
+          }
+        }
+        if (url.endsWith('/v1/models')) {
+          return { ok: true, json: async () => ({ data: [{ id: 'local-model', object: 'model', created: 0, owned_by: 'localai' }] }) }
+        }
+        return { ok: false }
+      })
+      const config: any = {
+        provider: {
+          localai: {
+            npm: '@ai-sdk/openai-compatible',
+            options: {
+              baseURL: 'http://127.0.0.1:9090/v1',
+              modelsDiscovery: { modelInfoFormat: 'localai', reasoningEfforts: ['medium'] },
+            },
+            models: {},
+          },
+        },
+      }
+
+      await pluginHooks.config(config)
+
+      expect(mockFetch).toHaveBeenCalledWith('http://127.0.0.1:9090/v1/models/capabilities', expect.any(Object))
+      expect(config.provider.localai.models['local-model']).toMatchObject({
+        id: 'local-model',
+        reasoning: true,
+        variants: {
+          off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+          medium: { reasoningEffort: 'medium' },
+        },
+        compatibility: { reasoningField: 'reasoning' },
+      })
+      expect(config.provider.localai.models['local-model'].variants).not.toHaveProperty('low')
+      expect(config.provider.localai.models['local-model'].variants).not.toHaveProperty('xhigh')
+    })
+
     it('keeps generic discovery when LM Studio metadata discovery fails', async () => {
       mockFetch.mockImplementation(async (url: string) => {
         if (url.endsWith('/v1/models')) {

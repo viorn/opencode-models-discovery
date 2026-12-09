@@ -139,6 +139,7 @@ Frequently used options:
 | `models.includeBy` / `excludeBy` | Filter raw top-level provider fields with `equals` or `match` |
 | `smartModelName` | Use provider-supplied human-friendly names when available |
 | `modelInfoFormat` | Enable provider-specific metadata enrichment |
+| `reasoningEfforts` | Reasoning effort levels used to generate LocalAI model variants; defaults to `low`, `high`, `xhigh` |
 | `cache.enabled` | Enable provider model caching; disabled by default. V2 serves cached models immediately at startup and revalidates stale entries in the background |
 | `cache.ttlSeconds` | Cache lifetime in seconds; expired entries are still served while a background refresh runs |
 

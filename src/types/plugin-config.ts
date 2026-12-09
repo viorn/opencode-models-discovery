@@ -61,6 +61,12 @@ export interface ProviderDiscoveryConfig {
   modelInfoEndpoint?: string
   modelInfoFormat?: ModelInfoFormat
   filterNonChat?: boolean
+  /**
+   * Reasoning effort levels offered for models of this provider. Formats
+   * that do not publish supported levels (e.g. LocalAI) fall back to their
+   * built-in defaults when this is unset.
+   */
+  reasoningEfforts?: string[]
   models?: {
     includeRegex?: string[]
     excludeRegex?: string[]

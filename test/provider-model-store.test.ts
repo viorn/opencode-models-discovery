@@ -48,6 +48,23 @@ describe('ProviderModelStore', () => {
     }
   })
 
+  it('reads persisted state only when the reasoning efforts match', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'models-discovery-store-'))
+    try {
+      const store = new ProviderModelStore(root)
+      const withEfforts = { ...identity, reasoningEfforts: ['low', 'high'] }
+      await store.saveModels(withEfforts, { qwen: { id: 'qwen', name: 'Qwen' } })
+
+      await expect(store.read(withEfforts)).resolves.toMatchObject({ provider: withEfforts })
+      await expect(store.read(identity)).resolves.toBeUndefined()
+      await expect(store.read({ ...withEfforts, reasoningEfforts: ['low'] })).resolves.toBeUndefined()
+      // Order matters: effort lists are compared as-is, not sorted.
+      await expect(store.read({ ...withEfforts, reasoningEfforts: ['high', 'low'] })).resolves.toBeUndefined()
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   it('preserves overrides during a successful inventory replacement', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'models-discovery-store-'))
     try {

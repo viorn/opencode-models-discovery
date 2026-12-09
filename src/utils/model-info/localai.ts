@@ -1,7 +1,30 @@
-import type { ModelEnricher } from '../../core/model-enrichment'
+import type { ModelEnricher, ModelEnrichmentContext } from '../../core/model-enrichment'
 import { createModelLimits } from '../../core/model-types'
 
 const SUPPORTED_MODALITIES = new Set(['text', 'audio', 'image', 'video', 'pdf'])
+
+/**
+ * Reasoning effort levels verified to work with the LocalAI Jinja templates on
+ * the reference server. The capabilities listing does not advertise which
+ * levels a model accepts, so this list is the default and can be overridden
+ * per provider via `modelsDiscovery.reasoningEfforts`.
+ */
+export const DEFAULT_LOCALAI_REASONING_EFFORTS = ['low', 'high', 'xhigh'] as const
+
+/** Keeps only non-empty trimmed strings, de-duplicated, in config order. */
+export function normalizeReasoningEfforts(value: unknown): readonly string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+
+  const result: string[] = []
+  for (const item of value) {
+    if (typeof item !== 'string') continue
+    const effort = item.trim()
+    if (effort.length === 0 || result.includes(effort)) continue
+    result.push(effort)
+  }
+
+  return result.length > 0 ? result : undefined
+}
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -80,8 +103,12 @@ function buildIndex(data: unknown): Map<string, Record<string, unknown>> {
   return result
 }
 
-export function createLocalAIEnricher(data: unknown): ModelEnricher {
+export function createLocalAIEnricher(
+  data: unknown,
+  options?: ModelEnrichmentContext,
+): ModelEnricher {
   const index = buildIndex(data)
+  const reasoningEfforts = normalizeReasoningEfforts(options?.reasoningEfforts) ?? DEFAULT_LOCALAI_REASONING_EFFORTS
 
   return {
     enrich(model, context) {
@@ -112,11 +139,16 @@ export function createLocalAIEnricher(data: unknown): ModelEnricher {
         ...(modelFlags.thinking === true
           ? {
               reasoning: true,
-              // LocalAI's only reasoning control is on/off: `reasoning_effort:
-              // "none"` (the sole variant) turns thinking off, the no-variant
-              // default keeps it on. No effort levels are published, and it
-              // streams thinking in the `reasoning` message field.
-              variants: { none: { reasoningEffort: 'none' } },
+              // LocalAI validates `reasoning_effort` inside the model's Jinja
+              // template and rejects values the template does not accept
+              // (including `none` and `off` with HTTP 500). The verified levels
+              // are configurable, and the only way to turn thinking off is
+              // `chat_template_kwargs.enable_thinking: false`. LocalAI streams
+              // thinking in the `reasoning` message field.
+              variants: {
+                off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+                ...Object.fromEntries(reasoningEfforts.map(effort => [effort, { reasoningEffort: effort }])),
+              },
               compatibility: { reasoningField: 'reasoning' },
             }
           : {}),

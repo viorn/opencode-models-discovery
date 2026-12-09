@@ -31,6 +31,18 @@ describe('shared discovery cache policy', () => {
     expect(parseDiscoveryCacheEntry(entry, identity, 0, now)).toBeUndefined()
   })
 
+  it('rejects entries whose reasoning efforts differ', () => {
+    const now = Date.parse('2026-10-09T00:00:00.000Z')
+    const withEfforts = { ...identity, reasoningEfforts: ['low', 'high'] }
+    const entry = createDiscoveryCacheEntry(withEfforts, [{ id: 'qwen' }], {}, new Date(now - 1000).toISOString())
+
+    expect(parseDiscoveryCacheEntry(entry, withEfforts, 2, now)).toEqual(entry)
+    expect(parseDiscoveryCacheEntry(entry, identity, 2, now)).toBeUndefined()
+    expect(parseDiscoveryCacheEntry(entry, { ...withEfforts, reasoningEfforts: ['low'] }, 2, now)).toBeUndefined()
+    // Order matters: effort lists are compared as-is, not sorted.
+    expect(parseDiscoveryCacheEntry(entry, { ...withEfforts, reasoningEfforts: ['high', 'low'] }, 2, now)).toBeUndefined()
+  })
+
   it('isolates backend failures from cache policy callers', async () => {
     const backend = {
       get: vi.fn().mockRejectedValue(new Error('read failed')),

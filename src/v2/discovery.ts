@@ -115,6 +115,7 @@ export async function discoverInventory(
         endpoint,
         modelInfoFormat: config.modelInfoFormat,
         modelInfoEndpoint: config.modelInfoEndpoint,
+        reasoningEfforts: config.reasoningEfforts,
       }, ttlSeconds, { allowStale: cacheOnly })
     }
     if (cached) {
@@ -159,6 +160,7 @@ export async function discoverInventory(
             endpoint: config.modelInfoEndpoint,
             filterNonChat: config.filterNonChat,
             timeoutMs: config.timeoutMs,
+            reasoningEfforts: config.reasoningEfforts,
           }),
         ])
 
@@ -260,6 +262,7 @@ export async function discoverInventory(
               endpoint,
               modelInfoFormat: config.modelInfoFormat,
               modelInfoEndpoint: config.modelInfoEndpoint,
+              reasoningEfforts: config.reasoningEfforts,
             }, rawModels.filter((model): model is Record<string, unknown> =>
                 !!model && typeof model === "object" && !Array.isArray(model) && typeof (model as Record<string, unknown>).id === "string"
               ), enrichments))

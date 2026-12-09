@@ -2,6 +2,12 @@ import type { DiscoveredModelDraft, DiscoveredRawModel, ModelLimitDraft } from '
 
 export interface ModelEnrichmentContext {
   readonly filterNonChat: boolean
+  /**
+   * Provider-configured reasoning effort levels for formats that do not
+   * publish supported levels (e.g. LocalAI). Enrichers fall back to their
+   * own defaults when this is unset.
+   */
+  readonly reasoningEfforts?: readonly string[]
 }
 
 export interface ModelEnricherLogger {

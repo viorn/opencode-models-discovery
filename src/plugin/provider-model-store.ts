@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { xdgData } from 'xdg-basedir'
 import { isDiscoveredRawModel } from '../core/model-types'
-import { sanitizeSensitiveFields } from '../core/discovery-cache'
+import { sanitizeSensitiveFields, sameReasoningEfforts } from '../core/discovery-cache'
 
 const STATE_VERSION = 2
 const PLUGIN_DATA_DIRECTORY = 'opencode-models-discovery'
@@ -12,6 +12,8 @@ export interface ProviderModelStoreIdentity {
   id: string
   baseURL: string
   endpoint: string
+  /** Reasoning effort levels used to generate model variants; changes invalidate persisted state. */
+  reasoningEfforts?: readonly string[]
 }
 
 export type ProviderModelOverride = Record<string, unknown>
@@ -31,14 +33,19 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 function hasSameIdentity(actual: ProviderModelStoreIdentity, expected: ProviderModelStoreIdentity): boolean {
-  return actual.id === expected.id && actual.baseURL === expected.baseURL && actual.endpoint === expected.endpoint
+  return actual.id === expected.id &&
+    actual.baseURL === expected.baseURL &&
+    actual.endpoint === expected.endpoint &&
+    sameReasoningEfforts(actual.reasoningEfforts, expected.reasoningEfforts)
 }
 
 function isIdentity(value: unknown): value is ProviderModelStoreIdentity {
   return isPlainObject(value) &&
     typeof value.id === 'string' &&
     typeof value.baseURL === 'string' &&
-    typeof value.endpoint === 'string'
+    typeof value.endpoint === 'string' &&
+    (value.reasoningEfforts === undefined ||
+      (Array.isArray(value.reasoningEfforts) && value.reasoningEfforts.every((effort: unknown) => typeof effort === 'string')))
 }
 
 function isOverrides(value: unknown): value is Record<string, ProviderModelOverride> {

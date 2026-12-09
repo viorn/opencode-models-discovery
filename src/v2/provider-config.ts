@@ -1,4 +1,5 @@
 import { ModelInfoFormat } from "../types/plugin-config.js"
+import { normalizeReasoningEfforts } from "../utils/model-info/localai.js"
 
 export interface ModelFieldFilter {
   readonly field: string
@@ -18,6 +19,7 @@ export interface ProviderDiscoveryOptions {
   readonly modelInfoFormat?: ModelInfoFormat
   readonly modelInfoEndpoint?: string
   readonly filterNonChat: boolean
+  readonly reasoningEfforts?: readonly string[]
   readonly pruneMissing: boolean
   readonly cache?: {
     readonly enabled: boolean
@@ -107,6 +109,7 @@ export function parseProviderDiscoveryOptions(raw: unknown): ProviderDiscoveryOp
     modelInfoFormat,
     modelInfoEndpoint,
     filterNonChat,
+    reasoningEfforts: normalizeReasoningEfforts(value.reasoningEfforts),
     pruneMissing: value.pruneMissing === true,
     cache,
   }

@@ -8,6 +8,7 @@ export interface DiscoveryCacheIdentity {
   readonly endpoint: string
   readonly modelInfoFormat?: string
   readonly modelInfoEndpoint?: string
+  readonly reasoningEfforts?: readonly string[]
 }
 
 export interface DiscoveryCacheEntry {
@@ -46,6 +47,15 @@ function sameOptional(left: string | undefined, right: string | undefined): bool
   return left === right
 }
 
+function sameReasoningEfforts(
+  left: readonly string[] | undefined,
+  right: readonly string[] | undefined,
+): boolean {
+  if (left === right) return true
+  if (!left || !right || left.length !== right.length) return false
+  return left.every((effort, index) => effort === right[index])
+}
+
 export function parseDiscoveryCacheEntry(
   value: unknown,
   identity: DiscoveryCacheIdentity,
@@ -61,6 +71,7 @@ export function parseDiscoveryCacheEntry(
     entry.identity.endpoint !== identity.endpoint ||
     !sameOptional(entry.identity.modelInfoFormat, identity.modelInfoFormat) ||
     !sameOptional(entry.identity.modelInfoEndpoint, identity.modelInfoEndpoint) ||
+    !sameReasoningEfforts(entry.identity.reasoningEfforts, identity.reasoningEfforts) ||
     (!options?.allowStale && !isDiscoveryCacheFresh(entry.fetchedAt, ttlSeconds, now)) ||
     !Array.isArray(entry.rawModels) ||
     !entry.enrichments || typeof entry.enrichments !== 'object' || Array.isArray(entry.enrichments)) {

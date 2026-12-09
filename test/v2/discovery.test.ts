@@ -50,6 +50,38 @@ describe("V2 provider discovery", () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
+  it("invalidates the cache when configured reasoning efforts change", async () => {
+    const cache = new Map<string, unknown>()
+    const storage = {
+      get: vi.fn(async (key: string) => cache.get(key)),
+      set: vi.fn(async (key: string, value: unknown) => { cache.set(key, value) }),
+    }
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [{ id: "qwen3" }] }),
+    })
+    const provider = {
+      id: "local",
+      package: "@opencode/ai/providers/openai-compatible",
+      settings: { baseURL: "http://127.0.0.1:1234/v1" },
+    }
+    const withLow = new Map([[
+      "local",
+      parseProviderDiscoveryOptions({ enabled: true, cache: { enabled: true }, reasoningEfforts: ["low"] })!,
+    ]])
+    const withMedium = new Map([[
+      "local",
+      parseProviderDiscoveryOptions({ enabled: true, cache: { enabled: true }, reasoningEfforts: ["medium"] })!,
+    ]])
+
+    await discoverInventory([provider], withLow, fetcher, storage)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    await discoverInventory([provider], withMedium, fetcher, storage)
+    // Identity changed, so the cached entry must be rejected and refetched.
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
   it("discovers, filters, and maps OpenAI-compatible models", async () => {
     const fetcher = vi.fn().mockResolvedValue({
       ok: true,

@@ -18,6 +18,7 @@ export interface ProviderDiscoveryOptions {
   readonly modelInfoFormat?: ModelInfoFormat
   readonly modelInfoEndpoint?: string
   readonly filterNonChat: boolean
+  readonly reasoningEfforts?: readonly string[]
   readonly pruneMissing: boolean
   readonly cache?: {
     readonly enabled: boolean
@@ -61,6 +62,18 @@ function filters(value: unknown): ModelFieldFilter[] {
     }
   }
   return result
+}
+
+function reasoningEfforts(value: unknown): readonly string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const efforts: string[] = []
+  for (const effort of value) {
+    if (typeof effort !== "string") continue
+    const trimmed = effort.trim()
+    if (trimmed.length === 0 || efforts.includes(trimmed)) continue
+    efforts.push(trimmed)
+  }
+  return efforts.length > 0 ? efforts : undefined
 }
 
 function isModelInfoFormat(value: unknown): value is ModelInfoFormat {
@@ -107,6 +120,7 @@ export function parseProviderDiscoveryOptions(raw: unknown): ProviderDiscoveryOp
     modelInfoFormat,
     modelInfoEndpoint,
     filterNonChat,
+    reasoningEfforts: reasoningEfforts(value.reasoningEfforts),
     pruneMissing: value.pruneMissing === true,
     cache,
   }

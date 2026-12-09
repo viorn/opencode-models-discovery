@@ -14,6 +14,7 @@ import type { PluginConfig } from '../types/plugin-config'
 import { discoverModelDrafts } from '../core/discovery-pipeline'
 import { mapToV1Model } from '../core/model-mapper'
 import { resolveModelInfoEnricher } from '../core/enricher-resolver'
+import { normalizeReasoningEfforts } from '../utils/model-info/localai'
 
 interface DiscoveredProvider {
   name: string
@@ -248,6 +249,7 @@ export async function enhanceConfig(
       const modelInfoFormat = providerDiscoveryConfig.modelInfoFormat
       const filterNonChat = providerDiscoveryConfig.filterNonChat !== false
       const forceDiscoveryEnabled = providerDiscoveryConfig.enabled === true
+      const reasoningEfforts = normalizeReasoningEfforts(providerDiscoveryConfig.reasoningEfforts)
 
       if (!forceDiscoveryEnabled && !canDiscoverModels(p)) {
         continue
@@ -274,6 +276,7 @@ export async function enhanceConfig(
         id: providerName,
         baseURL,
         endpoint: modelsEndpoint,
+        ...(reasoningEfforts ? { reasoningEfforts } : {}),
       }
       let persistedState: ProviderModelState | undefined
       let usingPersistedModels = false
@@ -339,6 +342,7 @@ export async function enhanceConfig(
           endpoint: providerDiscoveryConfig.modelInfoEndpoint,
           filterNonChat,
           timeoutMs,
+          reasoningEfforts,
         })
       }
       if (reprocessPersistedModels) {

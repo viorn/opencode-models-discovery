@@ -47,7 +47,11 @@ function sameOptional(left: string | undefined, right: string | undefined): bool
   return left === right
 }
 
-function sameReasoningEfforts(
+/**
+ * Compares reasoning effort lists as-is: order matters because it drives the
+ * order of generated variants.
+ */
+export function sameReasoningEfforts(
   left: readonly string[] | undefined,
   right: readonly string[] | undefined,
 ): boolean {

@@ -151,8 +151,13 @@ describe("V2 model-mapper", () => {
 
     expect(mapped.reasoning).toBe(true)
     expect(mapped.compatibility).toEqual({ reasoningField: "reasoning" })
-    // LocalAI publishes no effort levels, so the on/off variant must survive
-    // instead of a generic low/medium/high list with reasoning_content.
-    expect(mapped.variants).toEqual([{ id: "none", settings: { reasoningEffort: "none" } }])
+    // The LocalAI enricher provides off + configured effort variants, so they
+    // must survive instead of a generic low/medium/high list with reasoning_content.
+    expect(mapped.variants).toEqual([
+      { id: "off", body: { chat_template_kwargs: { enable_thinking: false } }, settings: {} },
+      { id: "low", settings: { reasoningEffort: "low" } },
+      { id: "high", settings: { reasoningEffort: "high" } },
+      { id: "xhigh", settings: { reasoningEffort: "xhigh" } },
+    ])
   })
 })

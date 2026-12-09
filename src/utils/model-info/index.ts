@@ -32,7 +32,7 @@ const MODEL_ENRICHERS: Partial<Record<ModelInfoFormat, ModelEnricherFactory>> = 
   [ModelInfoFormat.OpenRouter]: (data) => createOpenRouterEnricher(data),
   [ModelInfoFormat.Kodikrouter]: (data) => createKodikrouterEnricher(data),
   [ModelInfoFormat.RouterAI]: (data) => createRouterAIEnricher(data),
-  [ModelInfoFormat.LocalAI]: (data) => createLocalAIEnricher(data),
+  [ModelInfoFormat.LocalAI]: (data, options) => createLocalAIEnricher(data, options),
 }
 
 /**

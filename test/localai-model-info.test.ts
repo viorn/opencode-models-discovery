@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { createLocalAIEnricher } from '../src/utils/model-info/localai'
+import { createLocalAIEnricher, DEFAULT_LOCALAI_REASONING_EFFORTS, normalizeReasoningEfforts } from '../src/utils/model-info/localai'
 
 function capabilities(entries: Array<Record<string, unknown>>) {
   return { object: 'list', data: entries }
 }
 
-function enrich(entries: Array<Record<string, unknown>>, id = 'test-model', filterNonChat = true) {
-  return createLocalAIEnricher(capabilities(entries)).enrich({ id }, { filterNonChat })
+function enrich(
+  entries: Array<Record<string, unknown>>,
+  id = 'test-model',
+  filterNonChat = true,
+  options?: { readonly reasoningEfforts?: readonly string[] },
+) {
+  return createLocalAIEnricher(capabilities(entries), options).enrich({ id }, { filterNonChat })
+}
+
+const thinkingEntry = {
+  id: 'ornith-1.5-35b-a3b-q4',
+  capabilities: ['chat', 'vision', 'thinking'],
+  input_modalities: ['text', 'image'],
+  output_modalities: ['text'],
+  context_size: 98304,
 }
 
 describe('native LocalAI enricher', () => {
@@ -75,21 +88,47 @@ describe('native LocalAI enricher', () => {
     expect(enrich([{ id: 'other', context_size: 8192 }], 'test-model')).toEqual({})
   })
 
-  it('marks a model with the thinking capability as reasoning-capable with an off variant', () => {
-    const result = enrich([{
-      id: 'ornith-1.5-35b-a3b-q4',
-      capabilities: ['chat', 'vision', 'thinking'],
-      input_modalities: ['text', 'image'],
-      output_modalities: ['text'],
-      context_size: 98304,
-    }], 'ornith-1.5-35b-a3b-q4')
+  it('marks a model with the thinking capability as reasoning-capable with off and default effort variants', () => {
+    const result = enrich([{ ...thinkingEntry }], 'ornith-1.5-35b-a3b-q4')
 
     expect(result.reasoning).toBe(true)
-    // LocalAI's only reasoning control is on/off, so the sole variant turns
-    // thinking off; the no-variant default keeps it on.
-    expect(result.variants).toEqual({ none: { reasoningEffort: 'none' } })
+    // LocalAI rejects `reasoning_effort: "none"`, so the only way to turn
+    // thinking off is `chat_template_kwargs.enable_thinking: false`.
+    expect(result.variants).toEqual({
+      off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+      low: { reasoningEffort: 'low' },
+      high: { reasoningEffort: 'high' },
+      xhigh: { reasoningEffort: 'xhigh' },
+    })
     // LocalAI streams thinking in the `reasoning` message field.
     expect(result.compatibility).toEqual({ reasoningField: 'reasoning' })
+  })
+
+  it('uses configured reasoning efforts instead of the defaults', () => {
+    const result = enrich([{ ...thinkingEntry }], 'ornith-1.5-35b-a3b-q4', true, { reasoningEfforts: ['medium'] })
+
+    expect(result.variants).toEqual({
+      off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+      medium: { reasoningEffort: 'medium' },
+    })
+  })
+
+  it('normalizes configured efforts and falls back to the defaults when empty', () => {
+    expect(normalizeReasoningEfforts([' low ', 'low', '', 42, 'xhigh'])).toEqual(['low', 'xhigh'])
+    expect(normalizeReasoningEfforts([])).toBeUndefined()
+    expect(normalizeReasoningEfforts('low')).toBeUndefined()
+    expect(DEFAULT_LOCALAI_REASONING_EFFORTS).toEqual(['low', 'high', 'xhigh'])
+
+    const result = enrich([{ ...thinkingEntry }], 'ornith-1.5-35b-a3b-q4', true, { reasoningEfforts: [] })
+    expect(Object.keys((result.variants ?? {}) as Record<string, unknown>)).toEqual(['off', 'low', 'high', 'xhigh'])
+  })
+
+  it('leaves models without the thinking capability without reasoning variants', () => {
+    const result = enrich([{ id: 'plain', capabilities: ['chat'], context_size: 8192 }], 'plain')
+
+    expect(result.reasoning).toBeUndefined()
+    expect(result.variants).toBeUndefined()
+    expect(result.compatibility).toBeUndefined()
   })
 
   it('accepts the /api/models/capabilities FLAG_ names', () => {
@@ -109,7 +148,12 @@ describe('native LocalAI enricher', () => {
     const chat = enrich(entries, 'chat-model', true)
     expect(chat.skip).toBeUndefined()
     expect(chat.reasoning).toBe(true)
-    expect(chat.variants).toEqual({ none: { reasoningEffort: 'none' } })
+    expect(chat.variants).toEqual({
+      off: { body: { chat_template_kwargs: { enable_thinking: false } } },
+      low: { reasoningEffort: 'low' },
+      high: { reasoningEffort: 'high' },
+      xhigh: { reasoningEffort: 'xhigh' },
+    })
     expect(chat.limit).toEqual({ context: 98304, output: 32000 })
     expect(enrich(entries, 'speech-model', true).skip).toBe(true)
     expect(enrich(entries, 'speech-model', false).skip).toBeUndefined()
